@@ -1,0 +1,64 @@
+{% if role in ['usuario', 'trabajador'] and advertisements %}
+  <section class="advertisement-feed" aria-label="Publicidad deportiva">
+    <div class="advertisement-feed-heading">
+      <div>
+        <span class="advertisement-eyebrow">Recomendaciones para tu entrenamiento</span>
+        <h2>Publicidad</h2>
+      </div>
+      <span class="advertisement-feed-note">Marcas y productos deportivos</span>
+    </div>
+    <div class="advertisement-grid">
+      {% for advertisement in advertisements %}
+        {% set category_classes = {
+          'Pesas': 'weights',
+          'Implementación': 'equipment',
+          'Ropa deportiva': 'sportswear',
+          'Suplementos': 'supplements'
+        } %}
+        {% set category_class = category_classes.get(advertisement.category, 'general') %}
+        <article class="advertisement-card">
+          <div class="advertisement-art advertisement-art--{{ category_class }}">
+            {% if advertisement.image_url %}
+              <img src="{{ advertisement.image_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" loading="lazy" decoding="async">
+            {% else %}
+              <svg class="advertisement-art-icon" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                {% if category_class == 'weights' %}
+                  <path d="M27 48h42M19 35v26m-7-21v16m7-8h8m42 0h8m0-13v26m7-21v16" />
+                {% elif category_class == 'equipment' %}
+                  <circle cx="48" cy="48" r="30" />
+                  <path d="m38 32 19 2 10 16-9 17-20-1-10-17 10-17Zm0 0 5 17-5 17m24-32-14 15 14 16M28 49h39" />
+                {% elif category_class == 'sportswear' %}
+                  <path d="m34 22 14 7 14-7 17 10-9 17-9-5v31H35V44l-9 5-9-17 17-10Z" />
+                  <path d="M39 26c1 7 4 11 9 11s8-4 9-11" />
+                {% elif category_class == 'supplements' %}
+                  <path d="M39 17h18v12l8 9v38c0 3-2 5-5 5H36c-3 0-5-2-5-5V38l8-9V17Zm0 12h18m-24 28h30m-23-9h16" />
+                {% else %}
+                  <circle cx="48" cy="48" r="28" />
+                  <path d="M20 48h56M48 20c10 9 15 18 15 28S58 67 48 76M48 20c-10 9-15 18-15 28s5 19 15 28" />
+                {% endif %}
+              </svg>
+            {% endif %}
+            <span class="advertisement-label">Publicidad</span>
+          </div>
+          <div class="advertisement-copy">
+            <div class="advertisement-meta">
+              <span>{{ advertisement.brand }}</span>
+              <span class="advertisement-category">{{ advertisement.category }}</span>
+            </div>
+            <h3>{{ advertisement.title }}</h3>
+            <p>{{ advertisement.description }}</p>
+            {% if advertisement.price %}<span class="advertisement-price">{{ advertisement.price }}</span>{% endif %}
+            <a
+              class="advertisement-action"
+              href="{{ advertisement.target_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Conocer más <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitudes de promoción</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club_space.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container club-space-page">
+  <section class="club-space-section">
+    <div class="space-section-heading">
+      <div>
+        <p class="space-eyebrow">{{ 'Revisión administrativa' if role == 'admin' else 'Seguimiento' }}</p>
+        <h1>{{ 'Solicitudes de promoción' if role == 'admin' else 'Mis solicitudes de promoción' }}</h1>
+      </div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="space-flashes">{% for category, message in messages %}<p class="space-flash {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% if promotions %}
+      <div class="promotion-list">
+        {% for item in promotions %}
+          <article class="promotion-card">
+            <div class="space-section-heading">
+              <div>
+                <span class="request-state {{ item.status }}">{{ item.status|capitalize }}</span>
+                <h2>{{ item.activity.title if item.activity else 'Actividad no disponible' }}</h2>
+                <p>{% if item.club_id %}<a href="{{ url_for('club_detail', club_id=item.club_id) }}#calendar">{{ item.club.name if item.club else item.club_name or 'Club' }}</a>{% else %}{{ item.club.name if item.club else item.club_name or 'Club' }}{% endif %} · {{ item.activity.starts_at|fecha_hora if item.activity and item.activity.starts_at else item.starts_at|fecha_hora }}</p>
+              </div>
+              {% if item.activity_id and item.club_id %}<a class="space-button secondary" href="{{ url_for('activity_discussion', activity_id=item.activity_id) }}">Ver conversación</a>{% endif %}
+            </div>
+            {% if item.activity %}
+              <p>{{ item.activity.description or item.activity.activity_description or 'Actividad del club' }}</p>
+              {% if item.activity.location or item.activity.activity_location %}<p>Lugar: {{ item.activity.location or item.activity.activity_location }}</p>{% endif %}
+              {% if item.activity.image_url %}<img class="promotion-image" src="{{ item.activity.image_url }}" alt="Imagen de {{ item.activity.title }}" loading="lazy">{% endif %}
+            {% endif %}
+            <div class="promotion-metrics">
+              <span>Comentarios: <strong>{{ item.metrics.comments }}</strong></span>
+              <span>Respuestas: <strong>{{ item.metrics.replies }}</strong></span>
+              <span>Participantes: <strong>{{ item.metrics.participants }}</strong></span>
+              <span>Interacciones: <strong>{{ item.metrics.interactions }}</strong></span>
+            </div>
+            <p class="small">Enviada {{ item.created_at|fecha_hora }}</p>
+            {% if item.status == 'rechazada' and item.rejection_reason %}<p class="promotion-reason"><strong>Motivo del rechazo:</strong> {{ item.rejection_reason }}</p>{% endif %}
+            {% if role == 'admin' and item.status == 'pendiente' %}
+              <form class="promotion-decision-form" method="POST" action="{{ url_for('decide_activity_promotion', request_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="reason-{{ item.id }}">Motivo (solo si se rechaza, opcional)</label>
+                <textarea id="reason-{{ item.id }}" name="rejection_reason" maxlength="1000" rows="2"></textarea>
+                <div class="compose-actions">
+                  <button class="space-button danger" name="decision" value="reject" type="submit">Rechazar</button>
+                  <button class="space-button primary" name="decision" value="approve" type="submit">Aprobar y promocionar</button>
+                </div>
+              </form>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="space-empty-inline">{{ 'No hay solicitudes pendientes de revisión.' if role == 'admin' else 'Aún no has solicitado promocionar actividades.' }}</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

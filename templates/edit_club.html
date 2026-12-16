@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar Club</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club_space.css') }}">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    #mapEdit{
+      width:100%;
+      height:340px;
+      margin:0;
+      border-radius:8px;
+      overflow:hidden;
+      box-shadow:0 8px 24px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+{% include "menu.html" %}
+
+<main class="container">
+  <h1>Editar club</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="messages">
+        {% for cat, msg in messages %}
+          <div class="message {{cat}}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <section class="club-editor-layout">
+    <form method="POST" class="club-editor-form" id="clubForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <details class="club-form-section" open>
+        <summary>
+          <span class="form-section-number">01</span>
+          <span class="form-section-copy"><strong>Información básica</strong><small>Identificación, deporte y comuna</small></span>
+        </summary>
+        <div class="club-form-grid">
+          <div class="club-field field-span-two">
+            <label for="clubName">Nombre del club</label>
+            <input id="clubName" name="name" value="{{ club.name }}" required>
+          </div>
+          <div class="club-field">
+            <label for="clubCategory">Deporte / categoría</label>
+            <select id="clubCategory" name="category" required>
+              <option value="">Selecciona una etiqueta</option>
+              {% for label in labels %}
+                <option value="{{ label }}" {% if label == club.category %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if categories %}
+          <div class="club-field">
+            <label for="clubCategories">Categorías del club</label>
+            <select id="clubCategories" name="categories" multiple size="3">
+              {% for category in categories %}
+                <option value="{{ category }}" {% if category in club.categories %}selected{% endif %}>{{ category }}</option>
+              {% endfor %}
+            </select>
+            <span class="field-hint">Opcional; puedes seleccionar más de una.</span>
+          </div>
+          {% endif %}
+          <div class="club-field">
+            <label for="clubComuna">Comuna</label>
+            <select id="clubComuna" name="comuna" required>
+              <option value="">Selecciona una comuna</option>
+              {% for comuna in comunas_rm %}
+                <option value="{{ comuna }}" {% if club.comuna == comuna %}selected{% endif %}>{{ comuna }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <details class="club-form-section" open>
+        <summary>
+          <span class="form-section-number">02</span>
+          <span class="form-section-copy"><strong>Ubicación y actividad</strong><small>Dirección, horario y descripción</small></span>
+        </summary>
+        <div class="club-form-grid">
+          <div class="club-field field-span-two">
+            <label for="address">Dirección exacta</label>
+            <input name="address" id="address" value="{{ club.address or '' }}" placeholder="Ej. Av. Domingo Santa María 5678" required>
+          </div>
+          <div class="club-field field-span-two">
+            <label for="clubSchedule">Horario</label>
+            <input id="clubSchedule" name="schedule" value="{{ club.schedule }}" placeholder="Ej. Lun y mié, 19:00 a 20:30">
+          </div>
+          <div class="club-field field-span-two">
+            <label for="clubDescription">Descripción</label>
+            <textarea id="clubDescription" name="description" rows="4">{{ club.description }}</textarea>
+          </div>
+        </div>
+      </details>
+
+      <details class="club-form-section">
+        <summary>
+          <span class="form-section-number">03</span>
+          <span class="form-section-copy"><strong>Imagen y contacto</strong><small>Enlaces y redes sociales</small></span>
+        </summary>
+        <div class="club-form-grid">
+          <div class="club-field field-span-two">
+            <label for="clubImage">Imagen URL</label>
+            <input id="clubImage" name="image_url" type="url" value="{{ club.image_url }}" placeholder="https://...">
+          </div>
+          <div class="club-field field-span-two">
+            <label for="clubWebsite">Sitio web</label>
+            <input id="clubWebsite" name="website" type="url" value="{{ club.website or '' }}" placeholder="https://...">
+          </div>
+          <div class="club-field">
+            <label for="clubInstagram">Instagram</label>
+            <input id="clubInstagram" name="instagram" value="{{ club.instagram or '' }}" placeholder="@clubname o username">
+          </div>
+          <div class="club-field">
+            <label for="clubWhatsapp">WhatsApp</label>
+            <input id="clubWhatsapp" name="whatsapp" type="tel" value="{{ club.whatsapp or '' }}" placeholder="+56912345678">
+          </div>
+        </div>
+      </details>
+
+      <input type="hidden" name="lat" id="lat" value="{{ club.lat }}">
+      <input type="hidden" name="lng" id="lng" value="{{ club.lng }}">
+      <div class="club-form-actions">
+        <a class="btn outline" href="{{ cancel_url }}">Cancelar</a>
+        <button class="btn" type="submit">Guardar cambios</button>
+      </div>
+    </form>
+
+    <aside class="club-map-panel">
+      <div class="club-map-heading">
+        <span class="form-section-number">MAPA</span>
+        <div><strong>Ubicación del club</strong><p class="small">Se posiciona con la dirección y comuna. Puedes ajustar el punto haciendo clic.</p></div>
+      </div>
+      <div id="mapEdit"></div>
+      <div class="map-coordinate-list" aria-label="Coordenadas de ubicación">
+        <div><span>Latitud</span><output id="latDisplay">{{ club.lat if club.lat is not none else 'Sin marcar' }}</output></div>
+        <div><span>Longitud</span><output id="lngDisplay">{{ club.lng if club.lng is not none else 'Sin marcar' }}</output></div>
+      </div>
+      <p class="map-hint">El marcador se guarda como coordenadas.</p>
+    </aside>
+  </section>
+</main>
+
+<script>
+  const addressInput = document.getElementById('address');
+  const comunaInput = document.querySelector('select[name="comuna"]');
+  const form = document.getElementById('clubForm');
+  const latInput = document.getElementById('lat');
+  const lngInput = document.getElementById('lng');
+  const latDisplay = document.getElementById('latDisplay');
+  const lngDisplay = document.getElementById('lngDisplay');
+
+  let startLat = parseFloat(latInput.value);
+  let startLng = parseFloat(lngInput.value);
+  const hasCoordinates = Number.isFinite(startLat) && Number.isFinite(startLng);
+
+  if (!hasCoordinates) {
+    startLat = -33.45;
+    startLng = -70.66;
+  }
+
+  const map = L.map('mapEdit').setView([startLat, startLng], 11);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  let marker = hasCoordinates ? L.marker([startLat, startLng]).addTo(map) : null;
+  let geocodeRequest = 0;
+
+  function setMarker(coords) {
+    const position = L.latLng(coords[0], coords[1]);
+    if (marker) {
+      marker.setLatLng(position);
+    } else {
+      marker = L.marker(position).addTo(map);
+    }
+    latInput.value = position.lat.toFixed(6);
+    lngInput.value = position.lng.toFixed(6);
+    latDisplay.textContent = latInput.value;
+    lngDisplay.textContent = lngInput.value;
+    map.setView(position, 16);
+  }
+
+  map.on('click', function (e) {
+    geocodeRequest++;
+    setMarker([e.latlng.lat, e.latlng.lng]);
+  });
+
+  async function geocodeAddress() {
+    const address = addressInput.value.trim();
+    const comuna = comunaInput.value.trim();
+    if (!address || !comuna) return null;
+
+    const query = `${address}, ${comuna}, Santiago, Chile`;
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`;
+
+    try {
+      const response = await fetch(url, {
+        headers: { 'Accept-Language': 'es', 'User-Agent': 'ZeydraSport/1.0' }
+      });
+      const data = await response.json();
+      if (!data || !data.length) return null;
+      return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async function locateAddress() {
+    const requestId = ++geocodeRequest;
+    latInput.value = '';
+    lngInput.value = '';
+    if (marker) {
+      marker.remove();
+      marker = null;
+    }
+    const coords = await geocodeAddress();
+    if (requestId === geocodeRequest && coords) setMarker(coords);
+  }
+
+  addressInput.addEventListener('change', locateAddress);
+  comunaInput.addEventListener('change', locateAddress);
+
+  form.addEventListener('submit', async function (event) {
+    const latitude = latInput.value.trim();
+    const longitude = lngInput.value.trim();
+
+    if (addressInput.value.trim() && (!latitude || !longitude)) {
+      event.preventDefault();
+      const requestId = ++geocodeRequest;
+      const coords = await geocodeAddress();
+      if (requestId === geocodeRequest && coords) setMarker(coords);
+      form.submit();
+    }
+  });
+</script>
+
+</body>
+</html>

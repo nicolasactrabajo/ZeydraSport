@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mensajes privados · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='direct_messages.css') }}">
+</head>
+<body>
+  {% include "menu.html" %}
+  <main class="container direct-messages-page">
+    <header class="messages-heading">
+      <div>
+        <p class="messages-eyebrow">Mensajería privada</p>
+        <h1>{% if role == "admin" %}Habla con tu equipo{% else %}Contacta a administración{% endif %}</h1>
+        <p>{% if role == "admin" %}Cada conversación es exclusiva entre tú y un Trabajador.{% else %}Tus conversaciones son privadas y solo visibles para ti y el administrador.{% endif %}</p>
+      </div>
+      <span class="messages-lock" aria-hidden="true">⌑</span>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for category, message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="contact-list" aria-label="Contactos disponibles">
+      {% if contacts %}
+        {% for contact in contacts %}
+          <article class="contact-row">
+            <div class="contact-avatar" aria-hidden="true">{{ (contact.name or 'U')[:1]|upper }}</div>
+            <div class="contact-details">
+              <h2>{{ contact.name or ('Trabajador' if role == 'admin' else 'Administrador') }}</h2>
+              <p>{{ contact.email or ('Trabajador' if role == 'admin' else 'Administrador') }}</p>
+            </div>
+            <a class="btn" href="{{ url_for('direct_message_conversation', contact_id=contact.id) }}">Abrir conversación <span aria-hidden="true">↗</span></a>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="messages-empty">
+          <span aria-hidden="true">◎</span>
+          <h2>{% if role == "admin" %}Todavía no hay Trabajadores{% else %}No encontramos una cuenta de administrador{% endif %}</h2>
+          <p>{% if role == "admin" %}Cuando haya Trabajadores registrados, podrás iniciar una conversación privada con ellos.{% else %}Vuelve a intentarlo más tarde.{% endif %}</p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+.logo{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    color:#f8f5f8;
+    font-family:"Trebuchet MS", "Segoe UI", sans-serif;
+    font-size:20px;
+    font-weight:800;
+    line-height:1;
+    text-decoration:none;
+    transition:opacity 0.18s ease;
+}
+
+.logo:hover{
+    opacity:0.86;
+}
+
+.logo-mark{
+    display:grid;
+    flex:0 0 31px;
+    place-items:center;
+    width:31px;
+    height:31px;
+    border:1px solid rgba(255,198,139,0.65);
+    border-radius:7px;
+    background:linear-gradient(145deg, #f28a3f, #bd4f32);
+    color:#fff;
+    font-family:Georgia, serif;
+    font-size:19px;
+    font-weight:700;
+    box-shadow:0 4px 12px rgba(0,0,0,0.28);
+}
+
+.logo-word span{
+    color:#ffb36f;
+}

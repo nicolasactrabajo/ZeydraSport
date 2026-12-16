@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Solicitudes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='inventario.css') }}">
+</head>
+<body>
+
+{% include "menu.html" %}
+
+<main class="container">
+  <h1 class="page-title">Solicitudes</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="messages">
+        {% for cat, msg in messages %}
+          <div class="message {{cat}}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if role == "trabajador" %}
+    <p class="page-subtitle">
+      Envía solicitudes al administrador (cambios de club, problemas, ideas, etc.).
+    </p>
+
+    <form method="POST" class="request-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="request-form-heading">
+        <span class="request-kicker">Nueva solicitud</span>
+        <h2>Cuéntanos qué necesitas</h2>
+        <p>El administrador recibirá tu mensaje junto con los datos de tu cuenta.</p>
+      </div>
+
+      <div class="request-identity-grid" aria-label="Datos de tu cuenta">
+        <div class="request-identity-field">
+          <label for="requestWorkerName">Trabajador</label>
+          <input id="requestWorkerName" type="text" value="{{ worker_name }}" readonly aria-readonly="true">
+        </div>
+        <div class="request-identity-field">
+          <label for="requestWorkerEmail">Correo electrónico</label>
+          <input id="requestWorkerEmail" type="email" value="{{ worker_email }}" readonly aria-readonly="true">
+        </div>
+      </div>
+
+      <div class="request-message-field">
+        <label for="requestMessage">Mensaje al administrador</label>
+        <textarea id="requestMessage" name="message" maxlength="2000" placeholder="Describe el motivo de tu solicitud con el mayor detalle posible..." required></textarea>
+        <span class="request-field-hint">Máximo 2.000 caracteres</span>
+      </div>
+
+      <div class="request-form-footer">
+        <span class="request-identity-note">Se enviará desde tu cuenta activa.</span>
+        <button class="btn" type="submit">Enviar solicitud</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="page-subtitle">
+      Lista de solicitudes enviadas por los trabajadores.
+    </p>
+  {% endif %}
+
+  <div class="table-box" style="margin-top: 12px;">
+    <div class="request-history-heading">
+      <div>
+        <span class="request-kicker">{% if role == "admin" %}Bandeja de entrada{% else %}Seguimiento{% endif %}</span>
+        <h2>{% if role == "admin" %}Solicitudes de trabajadores{% else %}Historial de solicitudes{% endif %}</h2>
+      </div>
+      {% if role == "admin" %}
+        <div class="request-review-filters" aria-label="Filtrar por estado de revisión">
+          <a href="{{ url_for('solicitudes', review='pending') }}" {% if review_filter == 'pending' %}aria-current="page"{% endif %}>
+            Pendientes <span>{{ review_counts.pending }}</span>
+          </a>
+          <a href="{{ url_for('solicitudes', review='reviewed') }}" {% if review_filter == 'reviewed' %}aria-current="page"{% endif %}>
+            Revisadas <span>{{ review_counts.reviewed }}</span>
+          </a>
+          <a href="{{ url_for('solicitudes', review='all') }}" {% if review_filter == 'all' %}aria-current="page"{% endif %}>
+            Todas <span>{{ review_counts.pending + review_counts.reviewed }}</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if solicitudes %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Trabajador</th>
+            <th>Correo</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            {% if role == "admin" %}<th>Revisión</th>{% endif %}
+            <th>Ver</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in solicitudes %}
+          <tr>
+            <td>{{ s.id }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.created_at|fecha_hora }}</td>
+            <td>{{ s.status }}</td>
+            {% if role == "admin" %}
+              <td><span class="review-status-badge {{ 'is-reviewed' if s.review_status == 'reviewed' else 'is-pending' }}">{{ 'Revisada' if s.review_status == 'reviewed' else 'Pendiente de revisión' }}</span></td>
+            {% endif %}
+            <td>
+              <a class="btn small" href="{{ url_for('solicitud_detalle', sol_id=s.id) }}">
+                Abrir
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="small">{% if role == "admin" and review_filter == "pending" %}No hay solicitudes pendientes de revisión.{% elif role == "admin" and review_filter == "reviewed" %}Aún no hay solicitudes revisadas.{% else %}No hay solicitudes registradas.{% endif %}</p>
+    {% endif %}
+  </div>
+</main>
+
+</body>
+</html>

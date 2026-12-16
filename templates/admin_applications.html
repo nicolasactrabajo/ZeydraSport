@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitudes de becas y mentorías · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='opportunities.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container opportunities-page">
+  <header class="opportunities-hero compact">
+    <p class="opportunities-eyebrow">Seguimiento de postulaciones</p>
+    <h1>Solicitudes recibidas</h1>
+    <p>Revisa los antecedentes y comunica el estado actualizado en la bandeja de notificaciones del usuario.</p>
+    <a class="opportunity-button secondary" href="{{ url_for('opportunities.admin_opportunities') }}">Administrar oportunidades</a>
+  </header>
+  {% if applications %}
+    <div class="opportunity-list">
+      {% for application in applications %}
+        <article class="opportunity-row application-row">
+          <div class="opportunity-kind">{{ application.kind_label }}</div>
+          <div class="opportunity-summary">
+            <h2>{{ application.opportunity_title }}</h2>
+            <p>{{ application.applicant_name }}{% if application.applicant_email %} · {{ application.applicant_email }}{% endif %}</p>
+            <div class="opportunity-meta">
+              <span>Recibida: {{ application.created_at|fecha_hora }}</span>
+              {% if application.attachment_path %}
+                <a href="{{ url_for('opportunities.download_application_attachment', kind=application.kind, application_id=application.id) }}">Descargar antecedente: {{ application.attachment_name }}</a>
+              {% endif %}
+            </div>
+          </div>
+          <form class="application-status-form" method="post"
+                action="{{ url_for('opportunities.review_application', kind=application.kind, application_id=application.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Estado
+              <select name="status">
+                {% for status in statuses %}
+                <option value="{{ status.value }}" {% if application.status == status.value %}selected{% endif %}>{{ status.label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <button class="opportunity-button" type="submit">Guardar estado</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="opportunity-empty">No hay solicitudes de becas o mentorías para revisar.</p>
+  {% endif %}
+</main>
+</body>
+</html>

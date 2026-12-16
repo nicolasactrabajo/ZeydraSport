@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Clubs en Santiago</title>
+
+    <!-- Tu CSS principal -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='advertisements.css') }}">
+
+    <!-- Leaflet para mapa de clubes -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <!-- Ajustes específicos de esta página (popup más chico) -->
+    <style>
+      /* Popup más pequeño y cómodo */
+      .leaflet-popup-content-wrapper{
+        background: rgba(20, 20, 20, 0.95);
+        color:#fff;
+        border-radius: 14px;
+        border:1px solid rgba(255,255,255,0.14);
+        box-shadow:0 14px 32px rgba(0,0,0,0.6);
+        max-width: 260px;
+      }
+      .leaflet-popup-content{
+        margin: 6px 10px 8px;
+        max-width: 240px;
+      }
+      .leaflet-popup-tip{
+        background: rgba(20, 20, 20, 0.95);
+      }
+
+      /* Contenido del popup */
+      .popup-club{
+        max-width: 240px;
+        max-height: 230px;
+        overflow-y: auto;
+      }
+      .popup-club img{
+        width:100%;
+        max-height:120px;
+        object-fit:cover;
+        border-radius:10px;
+        margin:4px 0 6px;
+      }
+      .popup-club h3{
+        margin:0 0 4px;
+        font-size:14px;
+      }
+      .popup-club p{
+        margin:2px 0;
+        font-size:12px;
+        line-height:1.35;
+      }
+
+      /* Mapa un poco más proporcionado */
+      #mapClubs{
+        width:100%;
+        height:380px;
+        margin:10px 0 26px;
+        border-radius:18px;
+        overflow:hidden;
+        box-shadow:0 14px 32px rgba(0,0,0,0.55);
+      }
+      .clubs-map-status{
+        min-height:1.4em;
+        margin:-14px 2px 20px;
+        color:#94a3b8;
+        font-size:.9rem;
+      }
+    </style>
+</head>
+<body>
+
+{% include 'menu.html' %}
+
+<main class="container clubs-page">
+
+    <!-- ENCABEZADO ASIMÉTRICO -->
+    <section class="clubs-page-header">
+        <div class="clubs-title-block">
+            <h1>Clubs en Santiago</h1>
+            <p class="small">
+                Explora el mapa, descubre clubes cercanos y únete con un solo click.
+            </p>
+        </div>
+        <div class="clubs-tag-block">
+            <div class="clubs-tag">
+                <span class="tag-pill">Activo</span>
+                <span class="tag-text">Modo comunidad deportiva</span>
+            </div>
+          {% if role in ['usuario', 'trabajador'] %}
+            <a class="btn small outline" href="{{ url_for('my_clubs') }}">{{ 'Mis clubes' if role == 'trabajador' else 'Mis Clubes' }}</a>
+          {% endif %}
+        </div>
+    </section>
+
+    {% include 'advertisement_cards.html' %}
+
+    <!-- MAPA INTERACTIVO -->
+    <section class="clubs-map-wrapper">
+        <div class="clubs-map-header">
+            <p class="small">
+                Mapa interactivo: haz clic en un marcador para ver la información del club.
+            </p>
+        </div>
+        <div id="mapClubs"></div>
+        <p id="mapStatus" class="clubs-map-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- FILTROS -->
+    <section class="clubs-filters-wrapper">
+        <p class="small">
+            También puedes buscar por comuna, deporte o nombre:
+        </p>
+
+        <div class="filter-bar filter-bar-asymmetric">
+            <div class="filter-left">
+                <select id="filterComuna">
+                    <option value="all">Todas las comunas</option>
+                    {% for c in comunas %}
+                    <option value="{{ c }}">{{ c }}</option>
+                    {% endfor %}
+                </select>
+
+                <select id="filterTipo">
+                    <option value="all">Todos los deportes</option>
+                    {% for t in tipos %}
+                    <option value="{{ t }}">{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-right">
+                <input type="text" id="searchClub" placeholder="Buscar club por nombre...">
+            </div>
+        </div>
+    </section>
+
+    <!-- LISTA DE CLUBS (tarjetas asimétricas) -->
+    <section class="clubs-list-section">
+        <div id="clubsList" class="grid-3 grid-clubs-asymmetric"></div>
+    </section>
+
+</main>
+
+<!-- Datos para JS -->
+<script>
+  window.CLUBS_DATA = {{ clubs | tojson }};
+  window.JOINED_IDS = {{ joined_ids | tojson }};
+  window.PENDING_IDS = {{ pending_ids | tojson }};
+  window.MANAGED_IDS = {{ managed_ids | tojson }};
+  window.USER_ROLE = "{{ role }}";
+  window.CSRF_TOKEN = "{{ csrf_token }}";
+  window.IMAGE_FALLBACK = "{{ url_for('static', filename='images/image (4).svg') }}";
+</script>
+
+</body>
+</html>

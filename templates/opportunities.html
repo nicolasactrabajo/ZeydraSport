@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Becas y mentorías · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='opportunities.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container opportunities-page">
+  <header class="opportunities-hero">
+    <p class="opportunities-eyebrow">Crece dentro y fuera de la cancha</p>
+    <h1>Oportunidades deportivas</h1>
+    <p>Encuentra apoyos y orientación para avanzar en tu camino deportivo.</p>
+    {% if role == "admin" %}
+      <a class="opportunity-button secondary" href="{{ url_for('opportunities.admin_opportunities') }}">Administrar oportunidades</a>
+    {% endif %}
+  </header>
+
+  <section class="opportunity-section" aria-labelledby="scholarships-heading">
+    <div class="opportunity-section-heading">
+      <div><p class="opportunities-eyebrow">Apoyo para tu desarrollo</p><h2 id="scholarships-heading">Becas deportivas</h2></div>
+    </div>
+    {% if scholarships %}
+      <div class="opportunity-list">
+        {% for item in scholarships %}
+          <article class="opportunity-row">
+            <div class="opportunity-kind">Beca deportiva</div>
+            <div class="opportunity-summary">
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+              <div class="opportunity-meta">
+                <span>Postulaciones: {{ item.start_date|fecha }} – {{ item.end_date|fecha }}</span>
+                <span class="opportunity-status {{ 'is-open' if item.accepting else 'is-closed' }}">
+                  {{ "Postulaciones abiertas" if item.accepting else "Fuera de vigencia" }}
+                </span>
+              </div>
+            </div>
+            <a class="opportunity-button" href="{{ url_for('opportunities.opportunity_detail', kind='scholarship', opportunity_id=item.id) }}">Ver beca</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="opportunity-empty">No hay becas publicadas en este momento.</p>
+    {% endif %}
+  </section>
+
+  <section class="opportunity-section" aria-labelledby="mentorships-heading">
+    <div class="opportunity-section-heading">
+      <div><p class="opportunities-eyebrow">Acompañamiento deportivo</p><h2 id="mentorships-heading">Mentorías disponibles</h2></div>
+    </div>
+    {% if mentorships %}
+      <div class="opportunity-list">
+        {% for item in mentorships %}
+          <article class="opportunity-row">
+            <div class="opportunity-kind">Mentoría <span class="opportunity-paid-badge">Servicio de pago</span></div>
+            <div class="opportunity-summary">
+              <h3>{{ item.title }}</h3>
+              <p class="opportunity-mentor">Mentor/a: {{ item.mentor_name }}</p>
+              <p>{{ item.description }}</p>
+              <div class="opportunity-meta">
+                <span>Disponibilidad: {{ item.start_date|fecha }} – {{ item.end_date|fecha }}</span>
+                <span class="opportunity-status {{ 'is-open' if item.accepting else 'is-closed' }}">
+                  {{ "Solicitudes abiertas" if item.accepting else "Fuera de vigencia" }}
+                </span>
+              </div>
+            </div>
+            <a class="opportunity-button" href="{{ url_for('opportunities.opportunity_detail', kind='mentorship', opportunity_id=item.id) }}">Ver mentoría</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="opportunity-empty">No hay mentorías publicadas en este momento.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

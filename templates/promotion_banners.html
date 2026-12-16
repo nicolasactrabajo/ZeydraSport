@@ -1,0 +1,29 @@
+{% if promoted_activities %}
+  <section class="community-section community-promotions" id="community-promotions" aria-labelledby="community-promotions-title">
+    <div class="community-section-heading">
+      <div>
+        <span class="community-eyebrow">Actividades destacadas</span>
+        <h2 id="community-promotions-title">Promociones para tu comunidad</h2>
+      </div>
+    </div>
+    <div class="community-promotion-grid">
+      {% for event in promoted_activities|unique(attribute='id') %}
+        <a class="community-promotion-banner" href="{{ event.promotion_url }}" aria-label="Ver actividad: {{ event.title }}">
+          <img class="community-promotion-image" src="{{ event.image_url or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" width="640" height="360" loading="lazy" decoding="async">
+          <span class="community-promotion-shade" aria-hidden="true"></span>
+          <span class="community-promotion-content">
+            <span class="community-promotion-label">Promoción aprobada</span>
+            <strong class="community-promotion-title">{{ event.title }}</strong>
+            <span class="community-promotion-details">
+              {{ event.club_name }}{% if event.starts_at %} · {{ event.starts_at|fecha_hora }}{% endif %}
+            </span>
+            {% if event.description %}
+              <span class="community-promotion-description">{{ event.description }}</span>
+            {% endif %}
+            <span class="community-promotion-cta">Ver actividad <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

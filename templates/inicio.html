@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="{% if role == 'admin' %}#11111C{% else %}#111827{% endif %}"/>
+  <title>Inicio - ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tailwind.generated.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  {% if role in ['usuario', 'trabajador'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='community_home.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='advertisements.css') }}">
+  {% endif %}
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+  {% if role == 'trabajador' %}<script src="{{ url_for('static', filename='worker_home.js') }}" defer></script>{% endif %}
+</head>
+<body class="dashboard-page{% if role in ['usuario', 'trabajador'] %} community-page{% endif %}" data-role="{{ role }}">
+  <div class="dashboard-utility">
+    <div class="dashboard-container dashboard-utility-inner">
+      <span>ZeydraSport · Plataforma de gestión deportiva</span>
+    </div>
+  </div>
+
+  <header class="dashboard-header">
+    <div class="dashboard-container dashboard-header-inner">
+      <div class="dashboard-brand">
+        {% include "brand_logo.html" %}
+      </div>
+      {% if role == 'usuario' %}
+        <nav class="member-top-nav" aria-label="Navegación principal">
+          <a class="is-current" href="{{ url_for('inicio') }}" aria-current="page">Inicio</a>
+          <a href="{{ url_for('my_clubs') }}">Mis clubes</a>
+          <a href="{{ url_for('clubs') }}">Explorar clubes</a>
+          <a href="#upcoming-activities">Actividades</a>
+          <a href="{{ url_for('opportunities.opportunity_list') }}">Oportunidades</a>
+          <a href="{{ url_for('my_profile') }}">Mi perfil</a>
+        </nav>
+        <div class="member-header-actions">
+          <a class="member-header-icon" href="{{ url_for('notifications') }}" aria-label="Notificaciones{% if unread_notification_count %}, {{ unread_notification_count }} sin leer{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            {% if unread_notification_count %}<span>{{ unread_notification_count }}</span>{% endif %}
+          </a>
+          <a class="member-header-avatar" href="{{ url_for('my_profile') }}" aria-label="Abrir perfil de {{ user.full_name }}">
+            {% if user.avatar_url %}
+              <img src="{{ user.avatar_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" width="34" height="34" loading="lazy" decoding="async">
+            {% else %}
+              <span aria-hidden="true">{{ user.full_name[:1]|upper }}</span>
+            {% endif %}
+          </a>
+          <a class="member-header-logout" href="{{ url_for('logout') }}">Salir</a>
+        </div>
+      {% else %}
+        <div class="dashboard-account">
+          {% if user.avatar_url %}
+            <img class="dashboard-account-avatar" src="{{ user.avatar_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" width="40" height="40" loading="lazy" decoding="async">
+          {% else %}
+            <span class="dashboard-account-avatar dashboard-account-initial" aria-hidden="true">{{ user.full_name[:1]|upper }}</span>
+          {% endif %}
+          <div class="dashboard-account-copy">
+            <span class="dashboard-account-label">Sesión iniciada</span>
+            <strong>{{ user.full_name }}</strong>
+          </div>
+          <span class="dashboard-role-badge role-{{ role }} inline-flex items-center gap-1.5 px-2 py-1">
+            <span aria-hidden="true">{% if role == 'admin' %}◆{% else %}✦{% endif %}</span>
+            {{ role|capitalize }}
+          </span>
+          <a class="dashboard-logout" href="{{ url_for('logout') }}">Salir</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if role != 'usuario' %}
+  <nav class="dashboard-nav" aria-label="Navegación principal">
+    <div class="dashboard-container dashboard-nav-inner">
+      <a class="dashboard-nav-link is-current" href="{{ url_for('inicio') }}" aria-current="page">
+        {% if role in ['admin', 'trabajador'] %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>{% endif %}
+        Inicio
+      </a>
+      {% if role == 'trabajador' %}
+        <a class="dashboard-nav-link" href="{{ url_for('my_clubs') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.6-7 10-4.2-2.4-7-5.5-7-10V6l7-3Z"/><path d="m9.5 12 1.7 1.7 3.5-3.7"/></svg>Mis clubes</a>
+        <a class="dashboard-nav-link" href="{{ url_for('clubs') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20v-9l6-4 6 4v9M9 13h.01M15 13h.01M9 16h.01M15 16h.01"/></svg>Clubes</a>
+        <a class="dashboard-nav-link" href="{{ url_for('activity_promotions') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.3.9-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.3-.9L12 3Z"/></svg>Promociones</a>
+        <a class="dashboard-nav-link" href="{{ url_for('solicitudes') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 4v14H3V3h4M7 12h10M7 16h7M14 3v5h6"/></svg>Solicitudes</a>
+        <a class="dashboard-nav-link" href="{{ url_for('direct_messages') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/></svg>Mensajes</a>
+        <a class="dashboard-nav-link" href="{{ url_for('my_profile') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Mi perfil</a>
+        <a class="dashboard-nav-link dashboard-nav-notifications" href="{{ url_for('notifications') }}" aria-label="Notificaciones{% if unread_notification_count %}, {{ unread_notification_count }} sin leer{% endif %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          Notificaciones
+          {% if unread_notification_count %}<span class="dashboard-nav-count">{{ unread_notification_count }}</span>{% endif %}
+        </a>
+      {% elif role == 'admin' %}
+        <a class="dashboard-nav-link" href="{{ url_for('manage_clubs') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg>
+          Administrar clubes
+        </a>
+        <a class="dashboard-nav-link" href="{{ url_for('gestionUser') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5.5 5.5 0 0 1 3.5 5.1V20"/></svg>
+          Usuarios
+        </a>
+        <a class="dashboard-nav-link" href="{{ url_for('solicitudes') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 4v14H3V3h4M7 12h10M7 16h7M14 3v5h6"/></svg>
+          Solicitudes
+        </a>
+        <a class="dashboard-nav-link" href="{{ url_for('activity_promotions') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.7 8.5 21 9.4l-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.3-.9L12 3Z"/></svg>
+          Promociones
+        </a>
+        <a class="dashboard-nav-link" href="{{ url_for('manage_advertisements') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
+          Publicidad
+        </a>
+        <a class="dashboard-nav-link" href="{{ url_for('manage_labels') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V4h6l11 9ZM7 7h.01"/></svg>
+          Etiquetas
+        </a>
+        <a class="dashboard-nav-link" href="{{ url_for('direct_messages') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/></svg>
+          Mensajes
+        </a>
+        <a class="dashboard-nav-link dashboard-nav-notifications" href="{{ url_for('notifications') }}" aria-label="Notificaciones{% if unread_notification_count %}, {{ unread_notification_count }} sin leer{% endif %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          Notificaciones
+          {% if unread_notification_count %}<span class="dashboard-nav-count">{{ unread_notification_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="dashboard-container dashboard-main">
+    {% if role == 'admin' %}
+      <section class="admin-welcome" aria-labelledby="admin-dashboard-title">
+        <div class="admin-welcome-content">
+          <span class="admin-eyebrow"><span aria-hidden="true"></span> Centro de control · ZeydraSport</span>
+          <h1 id="admin-dashboard-title">¡Hola, Administrador!</h1>
+          <p>Bienvenido, {{ user.full_name }}. Supervisa el crecimiento y la actividad de tu comunidad deportiva desde un solo lugar.</p>
+        </div>
+        <div class="admin-welcome-mark" aria-hidden="true">
+          <span class="admin-mark-ring"></span>
+          <span class="admin-mark-letter">Z</span>
+          <span class="admin-mark-caption">SPORTS<br>COMMUNITY</span>
+        </div>
+      </section>
+
+      <section class="admin-stats" aria-label="Estadísticas generales de la plataforma">
+        <article class="admin-stat-card admin-stat-clubs">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg>
+          </span>
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Clubes registrados</span>
+            <strong>{{ admin_stats.clubs }}</strong>
+            <span class="admin-stat-description">Clubes en la plataforma</span>
+          </div>
+          <span class="admin-stat-accent" aria-hidden="true"></span>
+        </article>
+        <article class="admin-stat-card admin-stat-users">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5.5 5.5 0 0 1 3.5 5.1V20"/></svg>
+          </span>
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Usuarios registrados</span>
+            <strong>{{ admin_stats.users }}</strong>
+            <span class="admin-stat-description">Cuentas de todos los roles</span>
+          </div>
+          <span class="admin-stat-accent" aria-hidden="true"></span>
+        </article>
+        <article class="admin-stat-card admin-stat-requests">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3h10l4 4v14H3V3h4M7 12h10M7 16h7M14 3v5h6"/></svg>
+          </span>
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Solicitudes pendientes</span>
+            <strong>{{ admin_stats.pending_requests }}</strong>
+            <span class="admin-stat-description">Solicitudes de trabajadores por revisar</span>
+          </div>
+          <span class="admin-stat-accent" aria-hidden="true"></span>
+        </article>
+      </section>
+
+      {% if admin_mentorship_metrics %}
+        <section class="admin-mentorship-sales" aria-labelledby="admin-mentorship-sales-title">
+          <div class="admin-section-heading">
+            <div>
+              <span class="admin-eyebrow">Mentorías · {{ admin_mentorship_metrics.date }}</span>
+              <h2 id="admin-mentorship-sales-title">Métricas de ventas diarias</h2>
+            </div>
+            <form class="admin-mentorship-date-filter" method="get" action="{{ url_for('inicio') }}">
+              <label for="mentorshipDate">Consultar fecha</label>
+              <input id="mentorshipDate" name="mentorship_date" type="date" value="{{ admin_mentorship_metrics.date }}" required>
+              <button type="submit">Consultar</button>
+            </form>
+          </div>
+          <div class="admin-mentorship-summary">
+            <article class="admin-mentorship-metric">
+              <span>Ventas {{ "de Hoy" if admin_mentorship_metrics.is_today else "del Día" }}</span>
+              <strong>{{ admin_mentorship_metrics.sales }} mentorías</strong>
+            </article>
+            <article class="admin-mentorship-metric">
+              <span>Ingresos del Día</span>
+              <strong>${{ "{:,}".format(admin_mentorship_metrics.revenue_clp).replace(",", ".") }} CLP</strong>
+            </article>
+          </div>
+          <ul class="admin-mentorship-breakdown" aria-label="Ventas por tipo de plan">
+            {% for item in admin_mentorship_metrics.plan_counts %}
+              <li><span>{{ item.name }}</span><strong>{{ item.count }}</strong></li>
+            {% endfor %}
+          </ul>
+          <p class="admin-mentorship-revenue-note">Los importes reflejan el valor total del plan contratado; en programas con cuotas se muestra el total contractual en CLP.</p>
+          <div class="admin-mentorship-table-wrap">
+            <table class="admin-mentorship-table">
+              <caption>Contrataciones aprobadas el {{ admin_mentorship_metrics.date }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Usuario</th>
+                  <th scope="col">Mentoría / plan</th>
+                  <th scope="col">Monto plan CLP</th>
+                  <th scope="col">Pasarela</th>
+                  <th scope="col">Hora de compra</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for transaction in admin_mentorship_metrics.transactions %}
+                  <tr>
+                    <td>{{ transaction.user_name }}</td>
+                    <td>{{ transaction.mentorship_title }} · {{ transaction.plan_name }}</td>
+                    <td>${{ "{:,}".format(transaction.amount_clp).replace(",", ".") }}</td>
+                    <td>{{ transaction.payment_provider }}</td>
+                    <td>{{ transaction.created_at|hora }}</td>
+                  </tr>
+                {% else %}
+                  <tr><td class="admin-mentorship-empty" colspan="5">No hay compras de mentorías aprobadas para esta fecha.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+
+      {% if admin_sport_distribution or admin_request_status %}
+        <section class="admin-analytics" aria-labelledby="admin-analytics-title">
+          <div class="admin-section-heading">
+            <div>
+              <span class="admin-eyebrow">Datos de la plataforma</span>
+              <h2 id="admin-analytics-title">Panorama general</h2>
+            </div>
+            <span class="admin-live-label"><span aria-hidden="true"></span> Datos actuales</span>
+          </div>
+          <div class="admin-analytics-grid">
+            {% if admin_sport_distribution %}
+              <article class="admin-chart-card" aria-labelledby="sports-chart-title">
+                <div class="admin-chart-heading">
+                  <div>
+                    <h3 id="sports-chart-title">Clubes por disciplina</h3>
+                    <p>Distribución de los clubes registrados</p>
+                  </div>
+                  <span class="admin-chart-total">{{ admin_stats.clubs }} <small>total</small></span>
+                </div>
+                <div class="admin-donut-layout">
+                  <div class="admin-donut" role="img" aria-label="Distribución de clubes por disciplina deportiva" style="background: {{ admin_sports_gradient }};">
+                    <span><strong>{{ admin_stats.clubs }}</strong><small>clubes</small></span>
+                  </div>
+                  <ul class="admin-chart-legend">
+                    {% for sport in admin_sport_distribution %}
+                      <li title="{{ sport.name }}: {{ sport.count }} clubes ({{ '%.1f'|format(sport.percentage) }}%)">
+                        <span class="admin-legend-swatch" style="--legend-color: {{ sport.color }};"></span>
+                        <span class="admin-legend-name">{{ sport.name }}</span>
+                        <strong>{{ sport.count }}</strong>
+                        <small>{{ '%.0f'|format(sport.percentage) }}%</small>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </article>
+            {% endif %}
+
+            {% if admin_request_status %}
+              <article class="admin-chart-card" aria-labelledby="requests-chart-title">
+                <div class="admin-chart-heading">
+                  <div>
+                    <h3 id="requests-chart-title">Estado de solicitudes</h3>
+                    <p>Solicitudes recibidas para trabajadores</p>
+                  </div>
+                  <span class="admin-chart-total">{{ admin_request_status|sum(attribute='count') }} <small>total</small></span>
+                </div>
+                <div class="admin-bars" role="list" aria-label="Solicitudes agrupadas por estado">
+                  {% for status in admin_request_status %}
+                    <div class="admin-bar-row" role="listitem" title="{{ status.label }}: {{ status.count }}">
+                      <div class="admin-bar-label">
+                        <span><i style="--bar-color: {{ status.color }};"></i>{{ status.label }}</span>
+                        <strong>{{ status.count }}</strong>
+                      </div>
+                      <div class="admin-bar-track" aria-hidden="true">
+                        <span style="--bar-width: {{ status.percentage }}%; --bar-color: {{ status.color }};"></span>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </article>
+            {% endif %}
+          </div>
+          <p class="admin-analytics-note">No se muestra una curva histórica de usuarios porque algunas cuentas antiguas no conservan una fecha de registro confiable.</p>
+        </section>
+      {% endif %}
+
+      <div class="admin-lower-grid">
+        <section class="admin-panel admin-notifications{% if unread_notification_count %} has-unread{% endif %}" aria-labelledby="admin-notifications-title">
+          <div class="admin-section-heading">
+            <div class="admin-heading-with-icon">
+              <span class="admin-panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              </span>
+              <div>
+                <span class="admin-eyebrow">Seguimiento</span>
+                <h2 id="admin-notifications-title">Avisos pendientes</h2>
+              </div>
+            </div>
+            <span class="admin-notification-count">{% if unread_notification_count %}{{ unread_notification_count }} sin leer{% else %}Al día{% endif %}</span>
+          </div>
+          {% if unread_notifications %}
+            <ul class="admin-notification-list">
+              {% for notification in unread_notifications %}
+                <li>
+                  <span class="admin-notification-dot" aria-label="Nueva notificación"></span>
+                  <div>
+                    <strong>{{ notification.title }}</strong>
+                    <p>{{ notification.message }}</p>
+                  </div>
+                  <span class="admin-notification-new">Nueva</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="admin-notification-empty">
+              <span aria-hidden="true">✓</span>
+              <p>Todo está en orden. No tienes notificaciones pendientes.</p>
+            </div>
+          {% endif %}
+        </section>
+
+        <section class="admin-panel admin-profile" aria-labelledby="admin-profile-title">
+          <div class="admin-section-heading">
+            <div>
+              <span class="admin-eyebrow">Tu cuenta</span>
+              <h2 id="admin-profile-title">Perfil del administrador</h2>
+            </div>
+          </div>
+          <div class="admin-profile-summary">
+            {% if user.avatar_url %}
+              <img class="admin-profile-avatar" src="{{ user.avatar_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="Avatar de {{ user.full_name }}" width="64" height="64" loading="lazy" decoding="async">
+            {% else %}
+              <span class="admin-profile-avatar admin-profile-initial" aria-hidden="true">{{ user.full_name[:1]|upper }}</span>
+            {% endif %}
+            <div>
+              <h3>{{ user.full_name }}</h3>
+              <span class="admin-profile-role"><span aria-hidden="true">◆</span> Administrador</span>
+            </div>
+          </div>
+          <dl class="admin-profile-details">
+            <div><dt>Edad</dt><dd>{{ user.age }}</dd></div>
+            <div><dt>Comuna</dt><dd>{{ user.comuna or 'Comuna no indicada' }}</dd></div>
+            <div><dt>Miembro desde</dt><dd>{{ user.created_at_display }}</dd></div>
+          </dl>
+          <div class="admin-profile-bio">
+            <span>Biografía</span>
+            <p>{{ user.bio or 'Aún no has agregado una biografía. Puedes completar tu perfil cuando quieras.' }}</p>
+          </div>
+        </section>
+      </div>
+    {% else %}
+      {% if role == 'trabajador' %}
+        <div class="community-home worker-home">
+          <section class="community-hero worker-hero" style="--community-hero-image: url('{{ url_for('static', filename='uploads/activities/1c6f7b7a00f247838f44ac14fd8c017d.jpg') }}')" aria-labelledby="worker-welcome-title">
+            <div class="community-hero-copy">
+              <span class="community-eyebrow">{% if managed_clubs %}{{ managed_clubs[0].name }} · Espacio de gestión{% else %}Espacio de gestión · Trabajador{% endif %}</span>
+              <h1 id="worker-welcome-title">¡Bienvenido!</h1>
+              <p>Administra tus clubes asignados, mantén informada a tu comunidad y comparte sus actividades.</p>
+            </div>
+            <span class="community-hero-mark" aria-hidden="true">ZS</span>
+          </section>
+
+          <section class="worker-summary-grid" aria-label="Resumen de tus clubes">
+            <a class="worker-summary-card" href="#managed-clubs">
+              <span class="worker-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-2.8 7.6-7 10-4.2-2.4-7-5.5-7-10V6l7-3Z"/><path d="m9.5 12 1.7 1.7 3.5-3.7"/></svg></span>
+              <span class="worker-summary-copy"><strong>{{ worker_home_dashboard.participant_count }}</strong><span>Participantes</span></span>
+            </a>
+            <a class="worker-summary-card" href="#worker-calendar">
+              <span class="worker-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+              <span class="worker-summary-copy"><strong>{{ worker_home_dashboard.activities_this_month }}</strong><span>Actividades este mes</span></span>
+            </a>
+            <a class="worker-summary-card" href="#worker-requests">
+              <span class="worker-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg></span>
+              <span class="worker-summary-copy"><strong>{{ worker_home_dashboard.pending_requests|length }}</strong><span>Solicitudes pendientes</span></span>
+            </a>
+          </section>
+
+          <div class="worker-dashboard-grid">
+            <section class="worker-dashboard-panel worker-requests-panel" id="worker-requests" aria-labelledby="worker-requests-title">
+              <div class="worker-panel-heading">
+                <div>
+                  <span class="community-eyebrow">Comunidad a tu cargo</span>
+                  <h2 id="worker-requests-title">Solicitudes de ingreso</h2>
+                </div>
+              </div>
+              {% if worker_home_dashboard.pending_requests %}
+                <div class="worker-request-list">
+                  {% for join_request in worker_home_dashboard.pending_requests[:3] %}
+                    <article class="worker-request-row">
+                      <img src="{{ join_request.user_avatar or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" width="44" height="44" loading="lazy" decoding="async">
+                      <div class="worker-request-person">
+                        <a href="{{ url_for('profile', user_id=join_request.user_id) }}">{{ join_request.user_name or 'Solicitud de ingreso' }}</a>
+                        <span>{{ join_request.club_name }}{% if join_request.user_comuna %} · {{ join_request.user_comuna }}{% endif %}</span>
+                      </div>
+                      <div class="worker-request-actions">
+                        <form method="POST" action="{{ url_for('decide_club_request', club_id=join_request.club_id, request_id=join_request.id, decision='accept') }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button class="worker-request-accept" type="submit">Aceptar</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('decide_club_request', club_id=join_request.club_id, request_id=join_request.id, decision='reject') }}" onsubmit="return confirm('¿Rechazar la solicitud de {{ (join_request.user_name or 'esta persona')|e }}?');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button class="worker-request-reject" type="submit">Rechazar</button>
+                        </form>
+                      </div>
+                    </article>
+                  {% endfor %}
+                  {% if worker_home_dashboard.pending_requests|length > 3 %}
+                    <p class="worker-panel-note">Se muestran las 3 solicitudes más recientes. Abre cada club para revisar las demás.</p>
+                  {% endif %}
+                </div>
+              {% else %}
+                <div class="worker-panel-empty">
+                  <span class="worker-panel-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10l4 4v14H3V3h4M7 12h10M7 16h7M14 3v5h6"/></svg></span>
+                  <p>No hay solicitudes de ingreso pendientes.</p>
+                </div>
+              {% endif %}
+            </section>
+
+            <section class="worker-dashboard-panel worker-calendar-panel" id="worker-calendar" aria-labelledby="worker-calendar-title">
+              <div class="worker-panel-heading">
+                <div>
+                  <span class="community-eyebrow">Próximas actividades</span>
+                  <h2 id="worker-calendar-title">Mi calendario</h2>
+                </div>
+              </div>
+              {% if worker_home_dashboard.upcoming_activities %}
+                <ul class="worker-calendar-list">
+                  {% for activity in worker_home_dashboard.upcoming_activities %}
+                    <li class="worker-calendar-item">
+                      <span class="worker-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+                      <div class="worker-calendar-copy">
+                        <strong>{{ activity.title }}</strong>
+                        <span>{{ activity.club_name }}{% if activity.location %} · {{ activity.location }}{% endif %}</span>
+                        <time datetime="{{ activity.starts_at }}">{{ activity.starts_at|fecha_hora }}</time>
+                      </div>
+                      <a class="worker-calendar-open" href="{{ url_for('club_detail', club_id=activity.club_id) }}#calendar" aria-label="Ver {{ activity.title }}">→</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <div class="worker-panel-empty">
+                  <span class="worker-panel-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+                  <p>No hay actividades próximas para mostrar en este calendario.</p>
+                </div>
+              {% endif %}
+            </section>
+
+            <section class="worker-dashboard-panel worker-statistics-panel" id="worker-statistics" aria-labelledby="worker-statistics-title">
+              <div class="worker-panel-heading">
+                <div>
+                  <span class="community-eyebrow">Actividad de la comunidad</span>
+                  <h2 id="worker-statistics-title">Estadísticas de tus clubes</h2>
+                </div>
+                <span class="worker-chart-period">Últimos 6 meses</span>
+              </div>
+              {% if worker_home_dashboard.monthly_activity_max %}
+                <div class="worker-activity-chart" role="list" aria-label="Actividades programadas por mes">
+                  {% for month in worker_home_dashboard.monthly_activity_counts %}
+                    <div class="worker-chart-column" role="listitem" aria-label="{{ month.label }}: {{ month.count }} actividades">
+                      <span class="worker-chart-count">{{ month.count }}</span>
+                      <div class="worker-chart-track" aria-hidden="true">
+                        <span style="height: {{ (month.count / worker_home_dashboard.monthly_activity_max * 100)|round(0, 'ceil') }}%"></span>
+                      </div>
+                      <span class="worker-chart-month">{{ month.label }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="worker-panel-empty worker-chart-empty">
+                  <span class="worker-panel-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20V8"/></svg></span>
+                  <p>Aún no hay actividades registradas para mostrar el historial.</p>
+                </div>
+              {% endif %}
+            </section>
+          </div>
+
+          <section class="community-section worker-clubs-section" id="managed-clubs" aria-labelledby="managed-clubs-title">
+            <div class="community-section-heading">
+              <div>
+                <span class="community-eyebrow">Comunidad a tu cargo</span>
+                <h2 id="managed-clubs-title">Clubes asignados</h2>
+              </div>
+            </div>
+            {% if managed_clubs %}
+              <div class="worker-managed-club-list">
+                {% for club in managed_clubs %}
+                  {% set club_page_url = url_for('club_detail', club_id=club.id) %}
+                  {% set club_share_url = url_for('club_detail', club_id=club.id, _external=True) %}
+                  {% set whatsapp_message = 'Conoce ' ~ club.name ~ ' en ZeydraSport: ' ~ club_share_url %}
+                  <article class="worker-managed-club-card">
+                    <a class="worker-managed-club-image" href="{{ club_page_url }}" aria-label="Abrir el espacio de {{ club.name }}">
+                      <img src="{{ club.image_url or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="Imagen de {{ club.name }}" width="640" height="360" loading="lazy" decoding="async">
+                    </a>
+                    <div class="worker-managed-club-content">
+                      <div class="worker-managed-club-heading">
+                        {% if club.category %}<span class="community-club-sport">{{ club.category }}</span>{% endif %}
+                        <h3>{{ club.name }}</h3>
+                        <p class="community-club-location">{{ club.comuna or 'Ubicación no indicada' }}</p>
+                        {% if club.description %}<p class="community-club-description">{{ club.description }}</p>{% endif %}
+                        {% if club.member_count is defined and club.member_count is not none %}
+                          <span class="community-club-members">{{ club.member_count }} participante{% if club.member_count != 1 %}s{% endif %}</span>
+                        {% endif %}
+                      </div>
+                      <div class="worker-managed-club-primary-actions">
+                        <a class="community-primary-action" href="{{ club_page_url }}">Abrir espacio <span aria-hidden="true">→</span></a>
+                        <a class="community-outline-action" href="{{ url_for('edit_club', club_id=club.id) }}">Editar información</a>
+                      </div>
+                      <nav class="worker-club-tools" aria-label="Gestión de {{ club.name }}">
+                        <a href="{{ club_page_url }}#requests">Solicitudes de ingreso</a>
+                        <a href="{{ club_page_url }}#participants">Participantes</a>
+                        <a href="{{ club_page_url }}#diary">Publicaciones y comentarios</a>
+                        <a href="{{ club_page_url }}#calendar">Actividades y promociones</a>
+                      </nav>
+                      <div class="worker-club-share" data-worker-share>
+                        <div>
+                          <strong>Difunde tu club</strong>
+                          <span>Comparte solo la página del club en ZeydraSport.</span>
+                        </div>
+                        <label class="sr-only" for="worker-club-link-{{ loop.index }}">Enlace para compartir de {{ club.name }}</label>
+                        <input id="worker-club-link-{{ loop.index }}" type="url" value="{{ club_share_url }}" readonly data-share-input>
+                        <button class="worker-share-copy" type="button" data-copy-link>Copiar enlace</button>
+                        <a class="worker-share-whatsapp" href="https://wa.me/?text={{ whatsapp_message|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+                        <span class="worker-share-feedback" aria-live="polite" data-copy-feedback></span>
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="community-empty-state">
+                <span aria-hidden="true">✦</span>
+                <div>
+                  <p>Aún no tienes clubes asignados. Solicita al administrador que te asigne uno para comenzar.</p>
+                  <a class="community-outline-action" href="{{ url_for('solicitudes') }}">Contactar a la administración</a>
+                </div>
+              </div>
+            {% endif %}
+          </section>
+
+          {% include "promotion_banners.html" %}
+
+          <div class="worker-context-grid">
+            <section class="community-updates" id="worker-notifications" aria-labelledby="community-updates-title">
+              <div class="community-section-heading">
+                <div>
+                  <span class="community-eyebrow">Avisos de la plataforma</span>
+                  <h2 id="community-updates-title">Notificaciones</h2>
+                </div>
+              </div>
+              {% if unread_notifications %}
+                <ul class="community-update-list">
+                  {% for notification in unread_notifications %}
+                    <li class="community-update-row">
+                      <span class="community-update-icon" aria-hidden="true">✦</span>
+                      <div>
+                        <h3>{{ notification.title }}</h3>
+                        <p>{{ notification.message }}</p>
+                      </div>
+                      <span class="community-update-new">Nueva</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="community-updates-empty">No tienes notificaciones pendientes.</p>
+              {% endif %}
+            </section>
+
+          {% if current_opportunities %}
+            <section class="community-section worker-opportunities-section" id="worker-opportunities" aria-labelledby="worker-opportunities-title">
+              <div class="community-section-heading">
+                <div>
+                  <span class="community-eyebrow">Oportunidades vigentes</span>
+                  <h2 id="worker-opportunities-title">Becas y mentorías</h2>
+                </div>
+                <a class="community-text-link" href="{{ url_for('opportunities.opportunity_list') }}">Ver oportunidades <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="member-opportunity-grid worker-opportunity-grid">
+                {% for opportunity in current_opportunities[:3] %}
+                  <article class="member-opportunity-card">
+                    <span class="member-opportunity-kind">{{ opportunity.kind_label }}</span>
+                    <h3>{{ opportunity.title }}</h3>
+                    {% if opportunity.institution or opportunity.mentor_name %}
+                      <p class="member-opportunity-owner">{{ opportunity.institution or opportunity.mentor_name }}</p>
+                    {% endif %}
+                    <p class="member-opportunity-description">{{ opportunity.description }}</p>
+                    <span class="member-opportunity-deadline">Hasta {{ opportunity.end_date|fecha }}</span>
+                    <a class="community-outline-action" href="{{ url_for('opportunities.opportunity_detail', kind=opportunity.kind, opportunity_id=opportunity.id) }}">Conocer más <span aria-hidden="true">→</span></a>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% else %}
+            <section class="community-section worker-opportunities-section" id="worker-opportunities" aria-labelledby="worker-opportunities-title">
+              <div class="community-section-heading">
+                <div>
+                  <span class="community-eyebrow">Desarrollo deportivo</span>
+                  <h2 id="worker-opportunities-title">Becas y mentorías</h2>
+                </div>
+                <a class="community-text-link" href="{{ url_for('opportunities.opportunity_list') }}">Ver oportunidades <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="community-empty-state">
+                <span aria-hidden="true">✦</span>
+                <p>No hay becas o mentorías vigentes en este momento.</p>
+              </div>
+            </section>
+          {% endif %}
+          </div>
+
+          {% include "advertisement_cards.html" %}
+
+          <footer class="worker-home-footer">
+            <div class="worker-home-footer-brand">
+              {% include "brand_logo.html" %}
+              <span>El deporte nos une</span>
+            </div>
+            <a href="mailto:contacto@zeydrasport.com">Contacto · contacto@zeydrasport.com</a>
+          </footer>
+        </div>
+      {% elif role == 'usuario' %}
+        <div class="community-home member-home">
+          <section class="community-hero member-hero" style="--community-hero-image: url('{{ url_for('static', filename='uploads/activities/1c6f7b7a00f247838f44ac14fd8c017d.jpg') }}')" aria-labelledby="member-welcome-title">
+            <div class="community-hero-copy">
+              <span class="community-eyebrow">Tu comunidad deportiva</span>
+              <h1 id="member-welcome-title">¡Hola, {{ user.full_name }}!</h1>
+              <p>Encuentra clubes, actividades y oportunidades deportivas para ti.</p>
+            </div>
+            <span class="community-hero-mark" aria-hidden="true">ZS</span>
+          </section>
+
+          {% include "advertisement_cards.html" %}
+
+          <section class="community-section member-shortcuts" aria-labelledby="member-shortcuts-title">
+            <div class="community-section-heading">
+              <div>
+                <h2 id="member-shortcuts-title">Accesos rápidos</h2>
+              </div>
+            </div>
+            <div class="member-shortcut-grid">
+              <a class="member-shortcut-card" href="{{ url_for('clubs') }}">
+                <span class="member-shortcut-icon" aria-hidden="true">⌖</span>
+                <strong>Mapa deportivo</strong>
+                <span>Clubes cerca de ti</span>
+                <span class="member-shortcut-link">Explorar clubes</span>
+              </a>
+              <a class="member-shortcut-card" href="#upcoming-activities">
+                <span class="member-shortcut-icon" aria-hidden="true">▦</span>
+                <strong>Calendario</strong>
+                <span>Próximas actividades</span>
+                <span class="member-shortcut-link">Ver actividades</span>
+              </a>
+              <a class="member-shortcut-card" href="{{ url_for('opportunities.opportunity_list') }}">
+                <span class="member-shortcut-icon" aria-hidden="true">✦</span>
+                <strong>Becas y convocatorias</strong>
+                <span>Oportunidades para ti</span>
+                <span class="member-shortcut-link">Ver oportunidades</span>
+              </a>
+              <a class="member-shortcut-card" href="{{ url_for('my_clubs') }}">
+                <span class="member-shortcut-icon" aria-hidden="true">⚽</span>
+                <strong>Mis clubes</strong>
+                <span>Clubes a los que perteneces</span>
+                <span class="member-shortcut-link">Ver mis clubes</span>
+              </a>
+            </div>
+          </section>
+
+          <div class="member-dashboard-grid">
+          <section class="community-section member-recommended-section" aria-labelledby="member-recommended-title">
+            <div class="community-section-heading">
+              <div>
+                <span class="community-eyebrow">Descubre tu próxima comunidad</span>
+                <h2 id="member-recommended-title">Clubes recomendados</h2>
+              </div>
+              <a class="community-text-link" href="{{ url_for('clubs') }}">Ver todos <span aria-hidden="true">→</span></a>
+            </div>
+            {% if recommended_clubs %}
+              <div class="member-discovery-grid">
+                {% for club in recommended_clubs %}
+                  <article class="member-discovery-card">
+                    <a class="member-discovery-image" href="{{ url_for('club_detail', club_id=club.id) }}" aria-label="Conocer el perfil de {{ club.name }}">
+                      <img src="{{ club.image_url or url_for('static', filename='images/menu.png') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" loading="lazy" decoding="async">
+                    </a>
+                    <div class="member-discovery-copy">
+                      {% if club.category %}<span class="community-club-sport">{{ club.category }}</span>{% endif %}
+                      <h3><a href="{{ url_for('club_detail', club_id=club.id) }}">{{ club.name }}</a></h3>
+                      <p>{{ club.comuna or 'Comuna no informada' }}</p>
+                      {% if club.member_count is defined and club.member_count is not none %}
+                        <span class="member-discovery-count">{{ club.member_count }} participante{% if club.member_count != 1 %}s{% endif %}</span>
+                      {% endif %}
+                      <form method="post" action="{{ url_for('join_club', club_id=club.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="community-primary-action" type="submit">Solicitar unirme</button>
+                      </form>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="community-empty-state">
+                <span aria-hidden="true">♧</span>
+                <p>No hay otros clubes disponibles para descubrir ahora. Explora el listado completo para volver a revisar.</p>
+                <a class="community-outline-action" href="{{ url_for('clubs') }}">Explorar clubes</a>
+              </div>
+            {% endif %}
+          </section>
+
+          <section class="community-section member-wall-section" aria-labelledby="member-wall-title">
+            <div class="community-section-heading">
+              <div>
+                <span class="community-eyebrow">Publicaciones de tus clubes</span>
+                <h2 id="member-wall-title">Muro de novedades</h2>
+              </div>
+            </div>
+            {% if member_home_posts %}
+              <div class="member-wall-list">
+                {% for post in member_home_posts %}
+                  <article class="member-wall-card">
+                    <div class="member-wall-author">
+                      {% if post.author_avatar_url %}
+                        <img src="{{ post.author_avatar_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" width="44" height="44" loading="lazy" decoding="async">
+                      {% elif post.club_image_url %}
+                        <img src="{{ post.club_image_url }}" data-image-fallback="{{ url_for('static', filename='images/menu.png') }}" alt="" width="44" height="44" loading="lazy" decoding="async">
+                      {% else %}
+                        <span aria-hidden="true">{{ (post.author_name or post.club_name or 'C')[:1]|upper }}</span>
+                      {% endif %}
+                      <div>
+                        <strong>{{ post.author_name or post.club_name }}</strong>
+                        <span>{{ post.club_name }} · {{ post.created_at|fecha_hora }}</span>
+                      </div>
+                    </div>
+                    {% if post.title %}<h3>{{ post.title }}</h3>{% endif %}
+                    <p class="member-wall-body">{{ post.body }}</p>
+                    {% if post.image_url %}
+                      <img class="member-wall-attachment" src="{{ post.image_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="Imagen adjunta a la publicación" loading="lazy" decoding="async">
+                    {% endif %}
+                    <a class="community-text-link" href="{{ post.discussion_url }}">Ver conversación y comentar <span aria-hidden="true">→</span></a>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="community-empty-state">
+                <span aria-hidden="true">✦</span>
+                <p>Las novedades aparecerán aquí cuando tus clubes publiquen. Por ahora puedes explorar clubes y solicitar unirte.</p>
+                <a class="community-outline-action" href="{{ url_for('clubs') }}">Explorar clubes</a>
+              </div>
+            {% endif %}
+            <p class="member-wall-note">Las publicaciones las crean los responsables de los clubes. Puedes comentar dentro del espacio de un club al que perteneces.</p>
+          </section>
+
+          <section class="community-section member-activities-section" id="upcoming-activities" aria-labelledby="member-activities-title">
+            <div class="community-section-heading">
+              <div>
+                <span class="community-eyebrow">Actividades con promoción aprobada</span>
+                <h2 id="member-activities-title">Próximas actividades</h2>
+              </div>
+              <a class="community-text-link" href="{{ url_for('clubs') }}">Explorar clubes <span aria-hidden="true">→</span></a>
+            </div>
+            {% if promoted_activities %}
+              <div class="member-event-grid">
+                {% for event in promoted_activities|unique(attribute='id') %}
+                  {% if loop.index <= 1 %}
+                  <article class="member-event-card">
+                    {% if event.image_url %}
+                      <img class="member-event-image" src="{{ event.image_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" loading="lazy" decoding="async">
+                    {% else %}
+                      <div class="member-event-image member-event-placeholder" aria-hidden="true">ZS</div>
+                    {% endif %}
+                    <div class="member-event-copy">
+                      <span class="member-event-label">Actividad destacada</span>
+                      <h3>{{ event.title }}</h3>
+                      <p class="member-event-club">{{ event.club_name }}</p>
+                      <p class="member-event-meta">
+                        {% if event.starts_at %}<span>{{ event.starts_at|fecha_hora }}</span>{% endif %}
+                        {% if event.location or event.club_comuna %}<span>{{ event.location or event.club_comuna }}</span>{% endif %}
+                      </p>
+                      <p class="member-event-status">Para solicitar ingreso y consultar más detalles, abre el perfil del club.</p>
+                      <a class="community-outline-action" href="{{ event.promotion_url }}">Ver club <span aria-hidden="true">→</span></a>
+                    </div>
+                  </article>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="community-empty-state">
+                <span aria-hidden="true">▦</span>
+                <p>No hay actividades destacadas vigentes por ahora. Revisa las actividades desde los espacios de tus clubes.</p>
+                <a class="community-outline-action" href="{{ url_for('my_clubs') }}">Ir a mis clubes</a>
+              </div>
+            {% endif %}
+          </section>
+          </div>
+
+          <div class="member-lower-grid">
+          <section class="community-section member-opportunities-section" aria-labelledby="member-opportunities-title">
+            <div class="community-section-heading">
+              <div>
+                <span class="community-eyebrow">Oportunidades vigentes</span>
+                <h2 id="member-opportunities-title">Becas y mentorías</h2>
+              </div>
+              <a class="community-text-link" href="{{ url_for('opportunities.opportunity_list') }}">Ver oportunidades <span aria-hidden="true">→</span></a>
+            </div>
+            {% if current_opportunities %}
+              <div class="member-opportunity-grid">
+                {% for opportunity in current_opportunities[:1] %}
+                  <article class="member-opportunity-card">
+                    <span class="member-opportunity-kind">{{ opportunity.kind_label }}</span>
+                    <h3>{{ opportunity.title }}</h3>
+                    {% if opportunity.institution or opportunity.mentor_name %}
+                      <p class="member-opportunity-owner">{{ opportunity.institution or opportunity.mentor_name }}</p>
+                    {% endif %}
+                    <p class="member-opportunity-description">{{ opportunity.description }}</p>
+                    <span class="member-opportunity-deadline">Hasta {{ opportunity.end_date|fecha }}</span>
+                    <a class="community-outline-action" href="{{ url_for('opportunities.opportunity_detail', kind=opportunity.kind, opportunity_id=opportunity.id) }}">Conocer más <span aria-hidden="true">→</span></a>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="community-empty-state">
+                <span aria-hidden="true">✦</span>
+                <p>No hay becas o mentorías vigentes en este momento.</p>
+                <a class="community-outline-action" href="{{ url_for('opportunities.opportunity_list') }}">Revisar oportunidades</a>
+              </div>
+            {% endif %}
+          </section>
+
+          <section class="community-section member-featured-section" aria-labelledby="member-featured-title">
+            <div class="community-section-heading">
+              <div>
+                <span class="community-eyebrow">Organizaciones con actividades promocionadas</span>
+                <h2 id="member-featured-title">Clubes destacados</h2>
+              </div>
+              <a class="community-text-link" href="{{ url_for('clubs') }}">Ver todos <span aria-hidden="true">→</span></a>
+            </div>
+            {% if featured_clubs %}
+              <div class="member-featured-grid">
+                {% for club in featured_clubs %}
+                  <a class="member-featured-card" href="{{ url_for('club_detail', club_id=club.id) }}">
+                    <img src="{{ club.image_url or url_for('static', filename='images/menu.png') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="" loading="lazy" decoding="async">
+                    <span>
+                      <strong>{{ club.name }}</strong>
+                      <small>{{ club.category or 'Disciplina no informada' }}{% if club.comuna %} · {{ club.comuna }}{% endif %}</small>
+                    </span>
+                    <span class="member-featured-arrow" aria-hidden="true">↗</span>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="community-empty-state">
+                <span aria-hidden="true">✦</span>
+                <p>Aún no hay clubes con actividades promocionadas vigentes.</p>
+              </div>
+            {% endif %}
+          </section>
+
+          </div>
+        </div>
+        <footer class="member-home-footer">
+          <div class="member-home-footer-brand">
+            {% include "brand_logo.html" %}
+            <p>El deporte nos une.</p>
+          </div>
+          <nav aria-label="Información institucional">
+            <a href="{{ url_for('index') }}#que-es">Sobre ZeydraSport</a>
+            <a href="{{ url_for('index') }}#como-funciona">Cómo funciona</a>
+            <a href="{{ url_for('index') }}#contacto">Contacto</a>
+          </nav>
+          <a class="member-home-footer-contact" href="mailto:contacto@zeydrasport.com">contacto@zeydrasport.com</a>
+          <span class="member-home-footer-slogan">El deporte nos une</span>
+        </footer>
+      {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>

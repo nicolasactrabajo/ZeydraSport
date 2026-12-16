@@ -1,0 +1,61 @@
+.auth-register .password-strength {
+  display: grid;
+  gap: 6px;
+  margin-top: -2px;
+}
+
+.auth-register .password-strength__heading {
+  color: #d7dce7;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.auth-register .password-strength__meter {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #354156;
+}
+
+.auth-register .password-strength__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #ef6c43;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.auth-register .password-strength[data-level="weak"] .password-strength__fill {
+  background: #ef6c43;
+}
+
+.auth-register .password-strength[data-level="medium"] .password-strength__fill {
+  background: #ff9a42;
+}
+
+.auth-register .password-strength[data-level="strong"] .password-strength__fill {
+  background: #53c99a;
+}
+
+.auth-register .password-strength__hint {
+  margin: 0;
+  color: #9da9bc;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.auth-register .auth-submit:disabled,
+.auth-register .auth-submit:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-register .password-strength__fill {
+    transition: none;
+  }
+}

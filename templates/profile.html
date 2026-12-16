@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Perfil de usuario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+</head>
+<body class="profile-body">
+
+{% include 'menu.html' %}
+
+<main class="container profile-page">
+        <header class="profile-page-heading">
+                <div>
+                        <p class="profile-eyebrow">Cuenta personal</p>
+                        <h1>Tu perfil</h1>
+                        <p>Administra tu información, preferencias y seguridad desde un solo lugar.</p>
+                </div>
+                <span class="profile-status"><span></span> Perfil activo</span>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="profile-messages">
+                    {% for category, message in messages %}
+                        <div class="profile-message {{ category }}" role="status">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="profile-layout">
+                <aside class="profile-summary">
+                        <div class="profile-avatar-wrap">
+                            <img id="profileAvatar" class="profile-avatar" {% if user.avatar_url %}src="{{ user.avatar_url }}"{% else %}hidden{% endif %} alt="Foto de perfil de {{ user.name }}">
+                            <span id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback" {% if user.avatar_url %}hidden{% endif %} aria-label="Inicial de {{ user.name }}">{{ (user.name or 'U')[:1]|upper }}</span>
+                                {% if can_edit %}
+                                    <details class="avatar-url-control">
+                                        <summary aria-label="Cambiar foto de perfil" title="Cambiar foto de perfil">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                                        </summary>
+                                        <div class="avatar-url-popover">
+                                            <label for="avatarUrl">URL de la foto</label>
+                                            <input id="avatarUrl" form="profilePersonalForm" type="url" name="avatar_url" value="{{ user.avatar_url or '' }}" placeholder="https://...">
+                                        </div>
+                                    </details>
+                                {% endif %}
+                        </div>
+                        <h2>{{ user.name or 'Usuario' }}</h2>
+                        <p class="profile-summary-email">{{ user.email }}</p>
+
+                        <div class="profile-identity-list">
+                                <div class="profile-identity-item">
+                                        <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
+                                        <span><small>Correo electrónico</small><strong>{{ user.email }}</strong></span>
+                                </div>
+                                <div class="profile-identity-item">
+                                        <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                                        <span><small>Rol</small><strong>{{ user.role|capitalize }}</strong></span>
+                                </div>
+                                <div class="profile-identity-item">
+                                        <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>
+                                        <span><small>Miembro desde</small><strong>{{ user.created_at|fecha }}</strong></span>
+                                </div>
+                                <div class="profile-identity-item">
+                                        <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                                        <span><small>Comuna</small><strong>{{ user.comuna or 'Sin indicar' }}</strong></span>
+                                </div>
+                                <div class="profile-identity-item">
+                                        <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.4 2.7a2 2 0 0 1-.6 1.7L7.6 9.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.7-.6l2.7.4a2 2 0 0 1 1.7 2Z"/></svg></span>
+                                        <span><small>Teléfono</small><strong>{{ user.phone or 'Sin indicar' }}</strong></span>
+                                </div>
+                        </div>
+
+                        <div class="profile-summary-note">
+                                <span class="profile-note-dot"></span>
+                                Tus datos solo se muestran a personas autorizadas.
+                        </div>
+                </aside>
+
+                <section class="profile-workspace" aria-label="Configuración del perfil">
+                        <div class="profile-tabs" role="tablist" aria-label="Secciones del perfil">
+                                <button type="button" role="tab" id="tab-personal" aria-controls="panel-personal" aria-selected="true" data-profile-tab="personal">Información personal</button>
+                                <button type="button" role="tab" id="tab-preferences" aria-controls="panel-preferences" aria-selected="false" data-profile-tab="preferences">Preferencias</button>
+                                <button type="button" role="tab" id="tab-security" aria-controls="panel-security" aria-selected="false" data-profile-tab="security">Seguridad</button>
+                                {% if is_owner %}<button type="button" role="tab" id="tab-mentorships" aria-controls="panel-mentorships" aria-selected="false" data-profile-tab="mentorships">Mis Mentorías Activas</button>{% endif %}
+                        </div>
+
+                        <section class="profile-panel" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal">
+                                <div class="profile-panel-heading">
+                                        <div><span class="profile-panel-kicker">01 · IDENTIDAD</span><h2>Información personal</h2></div>
+                                        <p>Datos básicos para que tu comunidad te conozca.</p>
+                                </div>
+                                {% if can_edit %}
+                                    <form id="profilePersonalForm" method="POST" class="profile-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="action" value="update_personal">
+                                        <div class="profile-field">
+                                            <label for="bio">Acerca de ti</label>
+                                            <textarea id="bio" name="bio" rows="4" maxlength="500" placeholder="Escribe una breve presentación">{{ user.bio or '' }}</textarea>
+                                            <span class="field-hint">Hasta 500 caracteres</span>
+                                        </div>
+                                        <div class="profile-fields-row">
+                                            <div class="profile-field">
+                                                <label for="comuna">Comuna</label>
+                                                <select id="comuna" name="comuna">
+                                                    <option value="">Selecciona una comuna</option>
+                                                    {% for comuna in comunas_rm %}
+                                                        <option value="{{ comuna }}" {% if user.comuna == comuna %}selected{% endif %}>{{ comuna }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="profile-field">
+                                                <label for="phone">Teléfono</label>
+                                                <input id="phone" name="phone" type="tel" value="{{ user.phone or '' }}" placeholder="+56 9 1234 5678" autocomplete="tel">
+                                            </div>
+                                        </div>
+                                        <div class="profile-form-actions">
+                                            <a class="profile-button secondary" href="{{ url_for('inicio') }}">Cancelar</a>
+                                            <button class="profile-button primary" type="submit">Guardar cambios</button>
+                                        </div>
+                                    </form>
+                                {% else %}
+                                    <div class="profile-readonly-grid">
+                                        <div><span>Acerca de ti</span><p>{{ user.bio or 'Todavía no hay una presentación.' }}</p></div>
+                                        <div><span>Comuna</span><p>{{ user.comuna or 'Sin indicar' }}</p></div>
+                                        <div><span>Teléfono</span><p>{{ user.phone or 'Sin indicar' }}</p></div>
+                                    </div>
+                                {% endif %}
+                        </section>
+
+                        <section class="profile-panel" id="panel-preferences" role="tabpanel" aria-labelledby="tab-preferences" data-profile-panel="preferences" hidden>
+                                <div class="profile-panel-heading">
+                                        <div><span class="profile-panel-kicker">02 · INTERESES</span><h2>Preferencias</h2></div>
+                                        <p>Organiza tus deportes e intereses en etiquetas.</p>
+                                </div>
+                                {% if can_edit %}
+                                    <form method="POST" class="profile-form" id="interestsForm">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="action" value="update_preferences">
+                                        <div class="profile-field">
+                                            <label for="interestInput">Tus intereses</label>
+                                            <div class="interest-editor" data-interest-editor>
+                                                <div id="interestChips" class="interest-chips" aria-live="polite">
+                                                    {% for interest in interests_list %}
+                                                        <span class="interest-chip"><span>{{ interest }}</span><button type="button" aria-label="Quitar {{ interest }}">×</button></span>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="interest-input-row">
+                                                    <input id="interestInput" type="text" placeholder="Añade un interés y pulsa Enter">
+                                                    <button id="addInterest" class="profile-button secondary" type="button">Añadir</button>
+                                                </div>
+                                            </div>
+                                            <input id="interestsValue" type="hidden" name="interests" value="{{ user.interests or '' }}">
+                                            <span class="field-hint">Cada interés se guardará como una etiqueta independiente.</span>
+                                        </div>
+                                        <div class="profile-form-actions">
+                                            <a class="profile-button secondary" href="{{ url_for('inicio') }}">Cancelar</a>
+                                            <button class="profile-button primary" type="submit">Guardar preferencias</button>
+                                        </div>
+                                    </form>
+                                {% else %}
+                                    <div class="interest-chips readonly-chips">
+                                        {% for interest in interests_list %}<span class="interest-chip readonly-chip">{{ interest }}</span>{% else %}<p class="profile-empty">No hay intereses registrados.</p>{% endfor %}
+                                    </div>
+                                {% endif %}
+                        </section>
+
+                        <section class="profile-panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" data-profile-panel="security" hidden>
+                                <div class="profile-panel-heading">
+                                        <div><span class="profile-panel-kicker">03 · ACCESO</span><h2>Seguridad</h2></div>
+                                        <p>Actualiza la contraseña de tu cuenta.</p>
+                                </div>
+                                {% if is_owner and can_edit %}
+                                    <form method="POST" class="profile-form security-form" autocomplete="off">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="action" value="update_password">
+                                        <div class="profile-field">
+                                            <label for="currentPassword">Contraseña actual</label>
+                                            <input id="currentPassword" type="password" name="current_password" autocomplete="current-password" required>
+                                        </div>
+                                        <div class="profile-fields-row">
+                                            <div class="profile-field">
+                                                <label for="newPassword">Nueva contraseña</label>
+                                                <input id="newPassword" type="password" name="new_password" minlength="8" autocomplete="new-password" required>
+                                            </div>
+                                            <div class="profile-field">
+                                                <label for="confirmPassword">Confirmar contraseña</label>
+                                                <input id="confirmPassword" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+                                            </div>
+                                        </div>
+                                        <p class="field-hint">Usa al menos 8 caracteres. Se pedirá tu contraseña actual para confirmar el cambio.</p>
+                                        <div class="profile-form-actions">
+                                            <a class="profile-button secondary" href="{{ url_for('inicio') }}">Cancelar</a>
+                                            <button class="profile-button primary" type="submit">Actualizar contraseña</button>
+                                        </div>
+                                    </form>
+                                {% else %}
+                                    <div class="security-readonly">
+                                        <p>La seguridad de la cuenta solo puede modificarse desde su propio perfil.</p>
+                                    </div>
+                                {% endif %}
+                        </section>
+                        {% if is_owner %}
+                            <section class="profile-panel" id="panel-mentorships" role="tabpanel" aria-labelledby="tab-mentorships" data-profile-panel="mentorships">
+                                <div class="profile-panel-heading">
+                                    <div><span class="profile-panel-kicker">ACOMPAÑAMIENTO</span><h2 id="active-mentorships-title">Mis Mentorías Activas</h2></div>
+                                    <p>Planes, sesiones, reuniones y pagos.</p>
+                                </div>
+                                {% if active_mentorships %}
+                                    <div class="profile-mentorship-list">
+                                        {% for mentorship in active_mentorships %}
+                                            <article class="profile-mentorship-card">
+                                                <div class="profile-mentorship-heading">
+                                                    <div>
+                                                        <h3>{{ mentorship.title }}</h3>
+                                                        <p>Mentor/a: {{ mentorship.mentor_name }} · {{ mentorship.plan_name }}</p>
+                                                    </div>
+                                                    <span class="mentorship-state">{{ mentorship.status|capitalize }}</span>
+                                                </div>
+                                                <div class="profile-mentorship-stats">
+                                                    <div><small>Sesiones utilizadas</small><strong>{{ mentorship.sessions_used }}</strong></div>
+                                                    <div><small>Sesiones agendadas</small><strong>{{ mentorship.sessions_scheduled }}</strong></div>
+                                                    <div><small>Renovación / término</small><strong>{{ mentorship.active_until|fecha }}</strong></div>
+                                                </div>
+                                                <div class="profile-payment-history">
+                                                    <h4>Historial de pagos</h4>
+                                                    <p>{{ mentorship.purchase_at|fecha_hora }} · {{ mentorship.payment_provider }} · ${{ "{:,}".format(mentorship.amount_clp).replace(",", ".") }} CLP</p>
+                                                    <small>Plan vigente hasta {{ mentorship.active_until|fecha }}</small>
+                                                </div>
+                                                {% if mentorship.sessions %}
+                                                    <div class="profile-session-list">
+                                                        <h4>Reuniones</h4>
+                                                        {% for appointment in mentorship.sessions %}
+                                                            <div class="profile-session-row">
+                                                                <span>{{ appointment.scheduled_at|fecha_hora }} · {{ appointment.status|capitalize }}</span>
+                                                                {% if appointment.meeting_url %}
+                                                                    <a href="{{ appointment.meeting_url }}" target="_blank" rel="noopener noreferrer">Unirme a la videollamada</a>
+                                                                {% else %}
+                                                                    <span class="profile-session-pending">Link de Meet/Zoom pendiente</span>
+                                                                {% endif %}
+                                                                {% if appointment.can_mark_completed %}
+                                                                    <form method="post" action="{{ url_for('opportunities.complete_mentorship_session', session_id=appointment.id) }}">
+                                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                                        <button class="profile-session-complete" type="submit">Marcar realizada</button>
+                                                                    </form>
+                                                                {% endif %}
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                {% endif %}
+                                                <form class="profile-schedule-form" method="post" action="{{ url_for('opportunities.schedule_mentorship_session', checkout_id=mentorship.checkout_id) }}">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <label for="sessionDate-{{ loop.index }}">Agendar una sesión</label>
+                                                    <div>
+                                                        <input id="sessionDate-{{ loop.index }}" type="datetime-local" name="scheduled_at" required>
+                                                        <input type="url" name="meeting_url" placeholder="Link HTTPS de Meet/Zoom (opcional)" aria-label="Link de videollamada opcional">
+                                                        <button class="profile-button primary" type="submit">Agendar</button>
+                                                    </div>
+                                                </form>
+                                            </article>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="profile-mentorship-empty">Todavía no tienes mentorías activas.</p>
+                                    <a class="profile-button secondary" href="{{ url_for('opportunities.opportunity_list') }}">Ver mentorías disponibles</a>
+                                {% endif %}
+                            </section>
+                        {% endif %}
+                </section>
+        </div>
+</main>
+
+<script>
+    const tabs = [...document.querySelectorAll('[data-profile-tab]')];
+    const panels = [...document.querySelectorAll('[data-profile-panel]')];
+
+    function activateTab(name, updateHash = false) {
+        const selected = tabs.some((tab) => tab.dataset.profileTab === name) ? name : 'personal';
+        tabs.forEach((tab) => {
+            const active = tab.dataset.profileTab === selected;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach((panel) => {
+            panel.hidden = panel.dataset.profilePanel !== selected;
+        });
+        if (updateHash) history.replaceState(null, '', `#${selected}`);
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab.dataset.profileTab, true));
+        tab.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            const direction = event.key === 'ArrowRight' ? 1 : -1;
+            const next = tabs[(index + direction + tabs.length) % tabs.length];
+            activateTab(next.dataset.profileTab, true);
+            next.focus();
+        });
+    });
+
+    activateTab(location.hash.slice(1));
+    if (location.hash === '#mentorships') activateTab('mentorships');
+    document.querySelectorAll('.profile-schedule-form input[type="datetime-local"]').forEach((input) => {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        input.min = now.toISOString().slice(0, 16);
+    });
+
+    const chipList = document.getElementById('interestChips');
+    const interestInput = document.getElementById('interestInput');
+    const interestsValue = document.getElementById('interestsValue');
+    const addInterestButton = document.getElementById('addInterest');
+    const interestsForm = document.getElementById('interestsForm');
+
+    if (chipList && interestInput && interestsValue && addInterestButton && interestsForm) {
+        const getInterests = () => [...chipList.querySelectorAll('.interest-chip > span')].map((chip) => chip.textContent.trim());
+        const syncInterests = () => { interestsValue.value = getInterests().join(', '); };
+
+        function addInterest(value) {
+            const interest = value.trim().replace(/,/g, '');
+            if (!interest || getInterests().some((item) => item.toLocaleLowerCase() === interest.toLocaleLowerCase())) return;
+            const chip = document.createElement('span');
+            chip.className = 'interest-chip';
+            const text = document.createElement('span');
+            text.textContent = interest;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.setAttribute('aria-label', `Quitar ${interest}`);
+            remove.textContent = '×';
+            chip.append(text, remove);
+            chipList.append(chip);
+            syncInterests();
+        }
+
+        addInterestButton.addEventListener('click', () => {
+            addInterest(interestInput.value);
+            interestInput.value = '';
+            interestInput.focus();
+        });
+        interestInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ',') {
+                event.preventDefault();
+                addInterest(interestInput.value);
+                interestInput.value = '';
+            } else if (event.key === 'Backspace' && !interestInput.value) {
+                chipList.lastElementChild?.remove();
+                syncInterests();
+            }
+        });
+        chipList.addEventListener('click', (event) => {
+            if (event.target instanceof HTMLButtonElement) {
+                event.target.closest('.interest-chip')?.remove();
+                syncInterests();
+            }
+        });
+        interestsForm.addEventListener('submit', syncInterests);
+        syncInterests();
+    }
+
+    const avatarUrl = document.getElementById('avatarUrl');
+    const avatarPreview = document.getElementById('profileAvatar');
+    const avatarFallback = document.getElementById('profileAvatarFallback');
+    function showAvatarFallback() {
+        if (avatarPreview) avatarPreview.hidden = true;
+        if (avatarFallback) avatarFallback.hidden = false;
+    }
+    if (avatarPreview) {
+        avatarPreview.addEventListener('error', showAvatarFallback);
+        if (avatarPreview.src && avatarPreview.complete && avatarPreview.naturalWidth === 0) showAvatarFallback();
+    }
+    if (avatarUrl && avatarPreview) {
+        avatarUrl.addEventListener('input', () => {
+            if (!avatarUrl.value.trim()) {
+                showAvatarFallback();
+                return;
+            }
+            avatarPreview.hidden = false;
+            avatarPreview.src = avatarUrl.value.trim();
+        });
+    }
+</script>
+
+</body>
+</html>

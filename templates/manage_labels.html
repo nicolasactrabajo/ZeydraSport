@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Administrar etiquetas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+</head>
+<body>
+
+{% include 'menu.html' %}
+
+<main class="container label-admin-page">
+  <div class="label-header">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Etiquetas de deportes</h1>
+    </div>
+    <div class="label-summary">
+      <span>{{ labels|length }} etiquetas</span>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="messages">
+        {% for cat, msg in messages %}
+          <div class="message {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <section class="label-grid">
+    <div class="card label-form-card">
+      <h2>Nueva etiqueta</h2>
+      <form method="POST" class="label-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add">
+
+        <div class="field-row">
+          <div>
+            <label>Tipo</label>
+            <select name="kind" required>
+              <option value="sport">Deporte</option>
+              <option value="club_category">Categoría</option>
+            </select>
+          </div>
+
+          <div class="field-grow">
+            <label>Nombre</label>
+            <input name="name" placeholder="Ej: Yoga, Crossfit, Familiar" required>
+          </div>
+        </div>
+
+        <button class="btn">Guardar etiqueta</button>
+      </form>
+    </div>
+
+    <div class="card label-list-card">
+      <h2>Listado rápido</h2>
+      {% if labels %}
+        <div class="label-pill-grid">
+          {% for label in labels %}
+            <div class="label-item">
+              <span class="chip {{ 'sport' if label.kind == 'sport' else 'category' }}">
+                {{ 'Deporte' if label.kind == 'sport' else 'Categoría' }}
+              </span>
+              <span class="label-name">{{ label.name }}</span>
+
+              <div class="label-actions">
+                <form method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="edit">
+                  <input type="hidden" name="label_id" value="{{ label.id }}">
+                  <input type="hidden" name="kind" value="{{ label.kind }}">
+                  <input type="text" name="name" value="{{ label.name }}" required>
+                  <button class="btn small">Editar</button>
+                </form>
+
+                <form method="POST" onsubmit="return confirm('¿Eliminar esta etiqueta?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="label_id" value="{{ label.id }}">
+                  <button class="btn small danger">Eliminar</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-labels">No hay etiquetas creadas todavía.</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

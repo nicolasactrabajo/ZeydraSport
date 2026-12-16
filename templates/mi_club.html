@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ club.name }} - ZeydraSport</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='miClub.css') }}">
+
+  <!-- Leaflet para el mapa -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Tu JS general (menú, mapa, filtros) -->
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="container topbar">
+    <div class="brand">
+      {% include "brand_logo.html" %}
+    </div>
+
+    <div class="actions-right">
+      <span class="welcome">Hola, {{ name }}</span>
+
+      {# Botón para volver al inicio (lo que pediste) #}
+      <a class="btn outline small" href="{{ url_for('inicio') }}">Inicio</a>
+
+      {# Botón para volver al listado de clubs #}
+      <a class="btn outline small" href="{{ url_for('clubs') }}">Clubs</a>
+
+      {% if role == 'admin' %}
+        <a class="btn outline small" href="{{ url_for('manage_clubs') }}">Administrar clubes</a>
+      {% endif %}
+
+      <a class="btn outline small" href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </div>
+  </div>
+</header>
+
+<main class="container mi-club-page">
+
+  <!-- Cabecera club -->
+  <section class="mc-header">
+    <div class="mc-header-text">
+      <h1>{{ club.name }}</h1>
+      <p class="mc-tagline">
+        {{ club.category }} • {{ club.comuna }}
+      </p>
+      {% if club.schedule %}
+        <p class="mc-schedule">
+          <strong>Horario:</strong> {{ club.schedule }}
+        </p>
+      {% endif %}
+
+      {% if role in ['usuario', 'trabajador'] %}
+        <form
+          method="post"
+          action="{{ url_for('leave_club' if is_member else 'join_club', club_id=club.id) }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn" type="submit">
+            {{ 'Salir del club' if is_member else 'Unirme al club' }}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="mc-header-image">
+      <img
+        src="{{ club.image_url or url_for('static', filename='images/image (4).svg') }}"
+        alt="Imagen del club"
+      >
+    </div>
+  </section>
+
+  <!-- Layout principal -->
+  <section class="mc-layout">
+
+    <!-- Columna izquierda -->
+    <div class="mc-left">
+
+      <!-- Mapa -->
+      <div class="mc-card" id="mc-map-card">
+        <h2>Ubicación</h2>
+        <p class="small">
+          Visualiza la ubicación aproximada del club en el mapa.
+        </p>
+        <div id="clubMap"></div>
+
+        {% if not club.lat or not club.lng %}
+          <p class="small" style="margin-top:8px; opacity:0.7;">
+            Este club aún no tiene coordenadas registradas.
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Descripción -->
+      <div class="mc-card">
+        <h2>Descripción del club</h2>
+        <p>
+          {% if club.description %}
+            {{ club.description }}
+          {% else %}
+            Aún no se ha agregado una descripción detallada para este club.
+          {% endif %}
+        </p>
+
+        {% if club.address or club.website or club.instagram or club.whatsapp %}
+        <div class="mc-social-bar" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          {% if club.address %}
+            <span class="small" style="display:block; width:100%; color:#dfe7ff;">📍 {{ club.address }}</span>
+          {% endif %}
+          {% if club.website %}
+            <a href="{{ club.website if '://' in club.website else 'https://' + club.website }}" target="_blank" rel="noreferrer" class="btn small outline">🌐 Web</a>
+          {% endif %}
+          {% if club.instagram %}
+            <a href="https://instagram.com/{{ club.instagram.removeprefix('@') }}" target="_blank" rel="noreferrer" class="btn small outline">📷 Instagram</a>
+          {% endif %}
+          {% if club.whatsapp %}
+            <a href="https://wa.me/{{ club.whatsapp|replace(' ', '')|replace('+','') }}" target="_blank" rel="noreferrer" class="btn small outline">💬 WhatsApp</a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Columna derecha -->
+    <div class="mc-right">
+
+      <!-- Trabajador a cargo -->
+      <div class="mc-card mc-worker-card">
+        <h2>Trabajador a cargo</h2>
+
+        {% if club.worker_name %}
+          <p><strong>{{ club.worker_name }}</strong></p>
+          <p class="small">{{ club.worker_email }}</p>
+        {% else %}
+          <p class="small">Todavía no hay un trabajador asignado a este club.</p>
+        {% endif %}
+
+        {% if role == 'admin' %}
+          <hr class="mc-divider">
+          <form method="post" action="{{ url_for('set_worker', club_id=club.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="worker_id" class="small">Asignar / cambiar trabajador a cargo:</label>
+            <select id="worker_id" name="worker_id">
+              <option value="">(Sin trabajador)</option>
+              {% for w in workers %}
+                <option value="{{ w.id }}" {% if club.worker_id == w.id %}selected{% endif %}>
+                  {{ w.name }} – {{ w.email }}
+                </option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn small" style="margin-top:8px;">
+              Guardar responsable
+            </button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Integrantes (solo admin) -->
+      {% if role == 'admin' %}
+      <div class="mc-card">
+        <h2>Integrantes del club</h2>
+
+        {% if members %}
+          <ul class="mc-members-list">
+            {% for m in members %}
+              <li>
+                <span class="mc-member-name">{{ m.name }}</span>
+                <span class="mc-member-role">
+                  {{ m.role|capitalize }}
+                </span>
+                <span class="mc-member-email">{{ m.email }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small">Aún no hay integrantes en este club.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </section>
+
+</main>
+
+{# Datos para que script.js construya el mapa de este club #}
+<script>
+  window.clubDetail = {
+    id: {{ club.id }},
+    name: "{{ club.name|escapejs }}",
+    lat: {{ club.lat if club.lat is not none else 'null' }},
+    lng: {{ club.lng if club.lng is not none else 'null' }}
+  };
+</script>
+
+</body>
+</html>

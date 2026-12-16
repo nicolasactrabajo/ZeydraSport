@@ -1,0 +1,40 @@
+<header class="app-role-header" data-role="{{ role }}">
+  <div class="container topbar">
+    <div class="brand">
+      {% include "brand_logo.html" %}
+    </div>
+
+    <div class="actions-right">
+      <span class="welcome">Hola, {{ name }}</span>
+
+      {% if role == "admin" %}
+        <a class="btn outline small" href="{{ url_for('direct_messages') }}">Mensajes</a>
+        <a class="btn outline small" href="{{ url_for('gestionUser') }}">Gestionar usuarios</a>
+        <a class="btn outline small" href="{{ url_for('manage_clubs') }}">Administrar clubes</a>
+        <a class="btn outline small" href="{{ url_for('opportunities.admin_opportunities') }}">Becas y mentorías</a>
+        <a class="btn outline small" href="{{ url_for('opportunities.admin_applications') }}">Postulaciones</a>
+        <a class="btn outline small" href="{{ url_for('activity_promotions') }}">Promociones</a>
+        {% if advertisement_management_enabled|default(false) %}
+          <a class="btn outline small" href="{{ url_for('manage_advertisements') }}">Publicidad</a>
+        {% endif %}
+        <a class="btn outline small" href="{{ url_for('manage_labels') }}">Etiquetas</a>
+
+      {% elif role == "trabajador" %}
+        <a class="btn outline small" href="{{ url_for('direct_messages') }}">Mensajes</a>
+        <a class="btn outline small" href="{{ url_for('my_clubs') }}">Mis clubes</a>
+        <a class="btn outline small" href="{{ url_for('activity_promotions') }}">Mis promociones</a>
+        <a class="btn outline small" href="{{ url_for('clubs') }}">Clubs</a>
+        <a class="btn outline small" href="{{ url_for('my_profile') }}">Mi Perfil</a>
+
+      {% elif role == "usuario" %}
+        <a class="btn outline small" href="{{ url_for('my_clubs') }}">Mis Clubes</a>
+        <a class="btn outline small" href="{{ url_for('clubs') }}">Clubs</a>
+        <a class="btn outline small" href="{{ url_for('opportunities.opportunity_list') }}">Becas y mentorías</a>
+        <a class="btn outline small" href="{{ url_for('my_profile') }}">Mi Perfil</a>
+      {% endif %}
+
+      <a class="btn outline small" href="{{ url_for('notifications') }}">Notificaciones</a>
+      <a class="btn outline small" href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </div>
+  </div>
+</header>

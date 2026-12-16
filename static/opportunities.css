@@ -1,0 +1,711 @@
+.opportunities-page {
+  max-width: 1100px;
+  padding-top: 38px;
+  padding-bottom: 72px;
+  color: #f8fafc;
+}
+
+.opportunities-hero,
+.opportunity-section,
+.opportunity-detail {
+  border: 1px solid rgba(148, 163, 184, .16);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(39, 52, 73, .94), rgba(32, 43, 64, .88));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .2);
+}
+
+.opportunities-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 30px;
+  padding: clamp(28px, 5vw, 56px);
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(167, 139, 250, .18), transparent 34%),
+    linear-gradient(120deg, #111827, #202b40 68%, #273449);
+}
+
+.opportunities-hero::after {
+  position: absolute;
+  right: -40px;
+  bottom: -180px;
+  width: 360px;
+  height: 360px;
+  border: 36px solid rgba(255, 122, 24, .12);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.opportunities-hero.compact {
+  padding: 34px clamp(24px, 4vw, 44px);
+}
+
+.opportunities-hero h1,
+.opportunity-detail h1 {
+  margin: 4px 0 10px;
+  color: #f8fafc;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.08;
+}
+
+.opportunities-hero p:not(.opportunities-eyebrow) {
+  max-width: 660px;
+  margin: 0 0 18px;
+  color: #cbd5e1;
+  font-size: 1.05rem;
+}
+
+.opportunities-eyebrow {
+  margin: 0;
+  color: #ff963d;
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.opportunity-section {
+  margin: 24px 0;
+  padding: clamp(20px, 3.5vw, 34px);
+}
+
+.opportunity-section h2 {
+  margin: 0 0 20px;
+  color: #f8fafc;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.opportunity-list {
+  display: grid;
+  gap: 12px;
+}
+
+.opportunity-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  padding: 22px;
+  border: 1px solid rgba(148, 163, 184, .14);
+  border-radius: 16px;
+  background: rgba(17, 24, 39, .46);
+}
+
+.opportunity-kind {
+  color: #ff963d;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.opportunity-paid-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0 0;
+  border: 1px solid rgba(255, 150, 61, .38);
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: rgba(255, 122, 24, .12);
+  color: #ffd1a8;
+  font-size: .68rem;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+.opportunity-summary h2,
+.opportunity-summary h3 {
+  margin: 0 0 7px;
+  color: #f8fafc;
+  font-size: 1.18rem;
+}
+
+.opportunity-summary p,
+.opportunity-detail p,
+.opportunity-admin-item {
+  color: #cbd5e1;
+  line-height: 1.65;
+}
+
+.opportunity-summary p {
+  margin: 0 0 9px;
+}
+
+.opportunity-mentor {
+  color: #c4b5fd !important;
+  font-weight: 700;
+}
+
+.opportunity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 16px;
+  color: #94a3b8;
+  font-size: .86rem;
+}
+
+.opportunity-meta a {
+  color: #ff963d;
+}
+
+.opportunity-status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: .76rem;
+  font-weight: 750;
+}
+
+.opportunity-status.is-open {
+  background: rgba(34, 197, 94, .12);
+  color: #86efac;
+}
+
+.opportunity-status.is-closed {
+  background: rgba(148, 163, 184, .12);
+  color: #cbd5e1;
+}
+
+.opportunity-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #b34700;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.opportunity-button:hover {
+  transform: translateY(-1px);
+  background: #963b00;
+  color: #fff;
+}
+
+.opportunity-button.secondary {
+  border-color: rgba(255, 150, 61, .38);
+  background: transparent;
+  color: #ffb36b;
+}
+
+.opportunity-button.secondary:hover {
+  background: rgba(255, 122, 24, .12);
+}
+
+.opportunity-empty,
+.opportunity-notice {
+  border: 1px dashed rgba(148, 163, 184, .3);
+  border-radius: 14px;
+  padding: 18px;
+  color: #cbd5e1;
+}
+
+.opportunity-notice.is-success {
+  border-style: solid;
+  border-color: rgba(34, 197, 94, .3);
+  background: rgba(34, 197, 94, .08);
+  color: #bbf7d0;
+}
+
+.opportunity-notice a {
+  color: #86efac;
+}
+
+.opportunity-messages {
+  margin-bottom: 16px;
+}
+
+.opportunity-message {
+  margin: 0 0 8px;
+  border: 1px solid rgba(148, 163, 184, .24);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: rgba(17, 24, 39, .7);
+  color: #e2e8f0;
+}
+
+.opportunity-message.error {
+  border-color: rgba(248, 113, 113, .4);
+  color: #fecaca;
+}
+
+.opportunity-message.success {
+  border-color: rgba(34, 197, 94, .38);
+  color: #bbf7d0;
+}
+
+.opportunity-message.warning {
+  border-color: rgba(251, 191, 36, .38);
+  color: #fde68a;
+}
+
+.mentorship-plans-modal {
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 28px));
+  max-width: 920px;
+  max-height: min(90vh, 900px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid rgba(148, 163, 184, .24);
+  border-radius: 22px;
+  padding: 0;
+  background: #172033;
+  color: #f8fafc;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .56);
+}
+
+.mentorship-plans-modal::-webkit-scrollbar {
+  display: none;
+}
+
+.mentorship-plans-modal::backdrop {
+  background: rgba(3, 7, 18, .78);
+  backdrop-filter: blur(4px);
+}
+
+.plans-modal-content {
+  position: relative;
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.plans-modal-content h2 {
+  margin: 5px 42px 8px 0;
+  color: #f8fafc;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.plans-modal-intro {
+  margin: 0 0 22px;
+  color: #cbd5e1;
+}
+
+.plans-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(148, 163, 184, .24);
+  border-radius: 50%;
+  background: rgba(17, 24, 39, .7);
+  color: #e2e8f0;
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.mentorship-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mentorship-plan-card {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(148, 163, 184, .2);
+  border-radius: 15px;
+  padding: 13px;
+  background: rgba(17, 24, 39, .62);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.mentorship-plan-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 150, 61, .58);
+}
+
+.mentorship-plan-card:has(input:checked) {
+  border-color: #ff963d;
+  background: rgba(255, 122, 24, .1);
+  box-shadow: 0 0 0 1px rgba(255, 150, 61, .22);
+}
+
+.mentorship-plan-card.is-recommended {
+  border-color: rgba(34, 197, 94, .4);
+}
+
+.mentorship-plan-card input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #ff7a18;
+}
+
+.plan-card-topline {
+  display: flex;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.plan-recommended {
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(34, 197, 94, .15);
+  color: #86efac;
+  font-size: .68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.plan-price {
+  color: #ffb36b;
+  font-size: 1.22rem;
+  font-weight: 850;
+}
+
+.plan-price small,
+.plan-billing {
+  color: #cbd5e1;
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.plan-description {
+  min-height: 58px;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.plan-total {
+  margin-top: auto;
+  color: #e2e8f0;
+  font-size: .8rem;
+  font-weight: 750;
+}
+
+.payment-setup-notice {
+  margin: 18px 0 0;
+  border: 1px solid rgba(251, 191, 36, .36);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(251, 191, 36, .08);
+  color: #fde68a;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.plans-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.plans-modal-actions .opportunity-button:disabled {
+  transform: none;
+  background: #475569;
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.opportunity-back {
+  display: inline-block;
+  margin: 0 0 18px;
+  color: #ff963d;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.opportunity-detail {
+  padding: clamp(24px, 5vw, 54px);
+}
+
+.opportunity-detail section {
+  margin-top: 26px;
+  border-top: 1px solid rgba(148, 163, 184, .15);
+  padding-top: 20px;
+}
+
+.opportunity-detail section h2 {
+  margin: 0 0 8px;
+  color: #f8fafc;
+  font-size: 1.1rem;
+}
+
+.opportunity-detail-copy {
+  max-width: 800px;
+  font-size: 1.08rem;
+  white-space: pre-line;
+}
+
+.opportunity-apply,
+.opportunity-form {
+  display: grid;
+  gap: 12px;
+}
+
+.opportunity-apply {
+  justify-items: start;
+  margin-top: 26px;
+  border-top: 1px solid rgba(148, 163, 184, .15);
+  padding-top: 22px;
+}
+
+.opportunity-apply label,
+.opportunity-form label,
+.application-status-form label {
+  color: #e2e8f0;
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.opportunity-apply input[type="file"],
+.opportunity-form input,
+.opportunity-form select,
+.opportunity-form textarea,
+.application-status-form select {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  border: 1px solid rgba(148, 163, 184, .28);
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: #111827;
+  color: #f8fafc;
+  font: inherit;
+}
+
+.opportunity-form textarea {
+  resize: vertical;
+}
+
+.opportunity-apply small {
+  color: #94a3b8;
+}
+
+.opportunity-date-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.opportunity-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.opportunity-check input {
+  width: auto;
+  margin: 0;
+  accent-color: #ff7a18;
+}
+
+.opportunity-admin-list {
+  display: grid;
+  gap: 10px;
+}
+
+.opportunity-admin-item {
+  border: 1px solid rgba(148, 163, 184, .16);
+  border-radius: 12px;
+  padding: 16px;
+  background: rgba(17, 24, 39, .36);
+}
+
+.opportunity-admin-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #f8fafc;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.opportunity-admin-item .opportunity-form {
+  margin-top: 18px;
+}
+
+.application-row {
+  grid-template-columns: minmax(100px, 130px) minmax(0, 1fr) minmax(190px, 230px);
+}
+
+.application-status-form {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .opportunities-page {
+    padding-top: 20px;
+  }
+
+  .opportunity-row,
+  .application-row {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 12px;
+  }
+
+  .opportunity-row > .opportunity-button,
+  .application-status-form .opportunity-button {
+    width: 100%;
+  }
+
+  .opportunity-admin-item summary {
+    align-items: flex-start;
+  }
+
+  .mentorship-plans {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-card-topline,
+  .plan-description {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .opportunity-section,
+  .opportunities-hero,
+  .opportunity-detail {
+    border-radius: 16px;
+  }
+
+  .opportunity-date-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .plans-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .plans-modal-actions .opportunity-button {
+    width: 100%;
+  }
+}
+/* Post-checkout confirmation and first-session scheduling */
+.mentorship-success-card{
+  max-width:760px;
+  margin:28px auto;
+  padding:clamp(22px,5vw,40px);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  background:linear-gradient(145deg,#202b40,#172133);
+  color:#f8fafc;
+  box-shadow:0 20px 55px rgba(0,0,0,.24);
+}
+.mentorship-success-check{
+  display:grid;
+  width:48px;
+  height:48px;
+  place-items:center;
+  margin-bottom:18px;
+  border-radius:50%;
+  background:rgba(72,132,105,.2);
+  color:#86efac;
+  font-size:26px;
+  font-weight:800;
+}
+.mentorship-success-card h1{
+  margin:0 0 10px;
+  color:#fff;
+  font-size:clamp(26px,5vw,36px);
+}
+.mentorship-success-intro{
+  margin:0;
+  color:#cbd5e1;
+  line-height:1.6;
+}
+.mentorship-transaction-details{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:24px 0;
+}
+.mentorship-transaction-details div{
+  min-width:0;
+  padding:12px;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:7px;
+  background:rgba(15,23,42,.35);
+}
+.mentorship-transaction-details dt{
+  margin-bottom:5px;
+  color:#9ca3af;
+  font-size:11px;
+}
+.mentorship-transaction-details dd{
+  margin:0;
+  color:#f8fafc;
+  font-size:13px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+.mentorship-booking-form{
+  display:grid;
+  gap:9px;
+  padding-top:18px;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.mentorship-booking-form label{
+  color:#fff;
+  font-weight:700;
+}
+.mentorship-booking-form > div{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+.mentorship-booking-form input{
+  min-height:44px;
+  flex:1 1 220px;
+  padding:9px 11px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:6px;
+  background:#111827;
+  color:#fff;
+  font:inherit;
+}
+.mentorship-profile-link,
+.mentorship-success-sessions a{
+  display:inline-block;
+  margin-top:14px;
+  color:#ff963d;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+}
+.mentorship-success-sessions{
+  padding:14px 0;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.mentorship-success-sessions h2{
+  margin:0 0 8px;
+  color:#fff;
+  font-size:15px;
+}
+.mentorship-success-sessions p{
+  margin:6px 0;
+  color:#cbd5e1;
+  font-size:12px;
+}
+@media(max-width:560px){
+  .mentorship-transaction-details{grid-template-columns:1fr}
+  .mentorship-booking-form > div{align-items:stretch;flex-direction:column}
+  .mentorship-booking-form .opportunity-button{width:100%}
+}

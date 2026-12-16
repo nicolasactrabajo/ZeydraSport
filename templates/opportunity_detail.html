@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ opportunity.title }} · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='opportunities.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container opportunities-page">
+  <a class="opportunity-back" href="{{ url_for('opportunities.opportunity_list') }}">← Volver a oportunidades</a>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="opportunity-messages" role="status">
+        {% for category, message in messages %}
+          <p class="opportunity-message {{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  <article class="opportunity-detail">
+    <p class="opportunities-eyebrow">{{ kind_label }}</p>
+    <h1>{{ opportunity.title }}</h1>
+    {% if kind == "mentorship" %}<p class="opportunity-mentor">Mentor/a: {{ opportunity.mentor_name }}</p>{% endif %}
+    <p class="opportunity-detail-copy">{{ opportunity.description }}</p>
+    {% if opportunity.requirements %}
+      <section><h2>Requisitos</h2><p>{{ opportunity.requirements }}</p></section>
+    {% endif %}
+    {% if kind == "scholarship" and opportunity.benefits %}
+      <section><h2>Beneficios</h2><p>{{ opportunity.benefits }}</p></section>
+    {% endif %}
+    <section class="opportunity-dates">
+      <h2>{{ "Periodo de postulación" if kind == "scholarship" else "Disponibilidad" }}</h2>
+      <p>{{ opportunity.start_date|fecha }} – {{ opportunity.end_date|fecha }}</p>
+    </section>
+
+    {% if role == "usuario" %}
+      {% if kind == "mentorship" and active_mentorship %}
+        <p class="opportunity-notice is-success">
+          Tu plan {{ mentorship_plans[active_mentorship.plan_id].name }} está activo hasta
+          {{ active_mentorship.active_until|fecha }}.
+          <a href="{{ url_for('my_profile') }}">Ver tu perfil</a>
+        </p>
+      {% elif already_applied %}
+        <p class="opportunity-notice">Ya enviaste tu solicitud. Puedes consultar su estado en Notificaciones.</p>
+      {% elif accepting %}
+        {% if kind == "mentorship" %}
+          <div class="opportunity-apply">
+            <p>Elige un plan para continuar con el pago seguro de Mercado Pago.</p>
+            <button class="opportunity-button" type="button" data-open-plans>
+              Solicitar mentoría
+            </button>
+          </div>
+        {% else %}
+          <form class="opportunity-apply" method="post" enctype="multipart/form-data"
+                action="{{ url_for('opportunities.submit_opportunity_application', kind=kind, opportunity_id=opportunity.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="attachment">Antecedente (opcional)</label>
+            <input id="attachment" name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+            <small>PDF, JPG, PNG o WEBP; máximo 8 MB.</small>
+            <button class="opportunity-button" type="submit">Enviar postulación</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <p class="opportunity-notice">El periodo de esta oportunidad no está vigente.</p>
+      {% endif %}
+    {% endif %}
+  </article>
+
+  {% if role == "usuario" and kind == "mentorship" and accepting and not active_mentorship %}
+    <dialog class="mentorship-plans-modal" data-plans-modal aria-labelledby="plans-modal-title">
+      <div class="plans-modal-content">
+        <button class="plans-modal-close" type="button" aria-label="Cerrar" data-close-plans>×</button>
+        <p class="opportunities-eyebrow">Acompañamiento deportivo</p>
+        <h2 id="plans-modal-title">Elige tu plan de mentoría</h2>
+        <p class="plans-modal-intro">
+          Selecciona una opción.
+          {% if payment_mock %}
+            Estás en modo de prueba; no se realizará ningún cobro.
+          {% else %}
+            El pago se procesa de forma segura en Mercado Pago.
+          {% endif %}
+        </p>
+        <form method="post" action="{{ url_for('opportunities.create_mentorship_checkout', opportunity_id=opportunity.id) }}" data-plan-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="mentorship-plans">
+            {% for plan_id, plan in mentorship_plans.items() %}
+              <label class="mentorship-plan-card {{ 'is-recommended' if plan_id == 'trimestral' else '' }}">
+                <input type="radio" name="plan_id" value="{{ plan_id }}" required
+                       data-amount="{{ plan.amount }}" data-total="{{ plan.total }}"
+                       data-recurring="{{ 'true' if plan_id != 'diagnostico' else 'false' }}">
+                <span class="plan-card-topline">
+                  <strong>{{ plan.name }}</strong>
+                  {% if plan_id == "trimestral" %}<span class="plan-recommended">Recomendado</span>{% endif %}
+                </span>
+                <span class="plan-price">
+                  {% if plan_id == "diagnostico" %}
+                    ${{ "{:,}".format(plan.total).replace(",", ".") }} CLP
+                  {% else %}
+                    ${{ "{:,}".format(plan.amount).replace(",", ".") }} CLP <small>/ mes</small>
+                  {% endif %}
+                </span>
+                <span class="plan-billing">{{ plan.billing }}</span>
+                <span class="plan-description">{{ plan.description }}</span>
+                {% if plan_id != "diagnostico" %}
+                  <span class="plan-total">Total: ${{ "{:,}".format(plan.total).replace(",", ".") }} CLP</span>
+                {% endif %}
+              </label>
+            {% endfor %}
+          </div>
+          {% if not payment_configured and not payment_mock %}
+            <p class="payment-setup-notice" role="status">
+              El checkout está pendiente de configuración. Solicita al administrador habilitar
+              Mercado Pago para poder pagar.
+            </p>
+          {% endif %}
+          <p class="payment-setup-notice" data-checkout-status role="status" aria-live="polite" hidden></p>
+          <div class="plans-modal-actions">
+            <button class="opportunity-button secondary" type="button" data-close-plans>Volver</button>
+            <button class="opportunity-button" type="submit" data-checkout-button
+                    data-payment-mode="{{ 'mercadopago' if payment_configured else ('mock' if payment_mock else 'unavailable') }}"
+                    {% if not payment_configured and not payment_mock %}disabled{% endif %}>
+              Selecciona un plan
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+    <script src="{{ url_for('static', filename='opportunities.js') }}" defer></script>
+  {% endif %}
+</main>
+</body>
+</html>

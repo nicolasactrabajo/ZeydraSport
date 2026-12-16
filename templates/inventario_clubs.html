@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Inventario de clubes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='inventario.css') }}">
+</head>
+<body>
+
+{% include "menu.html" %}
+
+<main class="container">
+  <h1 class="page-title">Inventario de clubes</h1>
+  <p class="page-subtitle">
+    Vista completa de los clubes y sus integrantes.
+    Solo visible para administradores y trabajadores.
+  </p>
+
+  {% for club in inventory %}
+    <div class="inventory-card">
+      <h2>{{ club.name }}</h2>
+      <p class="small">{{ club.category }} • {{ club.comuna }}</p>
+
+      <div class="inventory-block">
+        <div>
+          <h3>Trabajadores ({{ club.trabajadores|length }})</h3>
+          {% if club.trabajadores %}
+            <ul>
+            {% for t in club.trabajadores %}
+              <li>
+                {{ t.name }} – <span class="small">{{ t.email }}</span>
+              </li>
+            {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small">Sin trabajadores asociados a este club.</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <h3>Usuarios ({{ club.usuarios|length }})</h3>
+          {% if club.usuarios %}
+            <ul>
+            {% for u in club.usuarios %}
+              <li>
+                {{ u.name }} – <span class="small">{{ u.email }}</span>
+              </li>
+            {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small">Todavía no hay usuarios unidos a este club.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</main>
+
+</body>
+</html>

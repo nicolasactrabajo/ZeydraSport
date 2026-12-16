@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversación · {{ subject.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club_space.css') }}">
+</head>
+<body class="forum-page-body{% if request.args.get('embed') == '1' %} forum-embedded{% endif %}">
+{% if request.args.get('embed') != '1' %}{% include "menu.html" %}{% endif %}
+<main class="container club-space-page forum-page{% if request.args.get('embed') == '1' %} forum-embedded-main{% endif %}">
+  {% if request.args.get('embed') != '1' %}<a class="space-button secondary" href="{{ url_for('club_detail', club_id=club_id) }}#diary">← Volver al Diario del club</a>{% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="space-flashes">{% for category, message in messages %}<p class="space-flash {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+
+  <section class="club-space-section forum-original">
+    <p class="space-eyebrow">{{ 'Publicación del diario' if subject_type == 'post' else 'Actividad del calendario' }}</p>
+    <h1>{{ subject.title }}</h1>
+    {% if subject_type == 'post' %}
+      <p>{{ subject.body }}</p>
+    {% else %}
+      <p>{{ subject.description or 'Actividad del club' }}</p>
+      <p>{{ subject.starts_at|fecha_hora }}{% if subject.location %} · {{ subject.location }}{% endif %}</p>
+      {% if subject.image_url %}<img class="promotion-image" src="{{ subject.image_url }}" alt="Imagen de {{ subject.title }}">{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="club-space-section">
+    <div class="space-section-heading"><div><p class="space-eyebrow">Conversación de la comunidad</p><h2>Comentarios y respuestas</h2></div></div>
+    {% if can_comment %}
+      <form class="forum-comment-form" method="POST" action="{{ discussion_url }}{% if request.args.get('embed') == '1' %}?embed=1{% endif %}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="newComment">{{ 'Escribir al club' if role == 'trabajador' else 'Añadir comentario' }}</label>
+        <textarea id="newComment" name="body" maxlength="2000" rows="3" required placeholder="Comparte un mensaje con la comunidad..."></textarea>
+        <button class="space-button primary" type="submit">{{ 'Publicar mensaje' if role == 'trabajador' else 'Comentar' }}</button>
+      </form>
+    {% endif %}
+
+    {% macro render_comments(items, can_moderate, can_comment, discussion_url) %}
+      {% for comment in items %}
+        <article class="forum-comment {% if comment.is_hidden %}is-hidden{% endif %}">
+          <header>
+            <strong>{{ comment.author_name or 'Miembro' }}</strong>
+            <time>{{ comment.created_at|fecha_hora }}</time>
+          </header>
+          <p>{{ '[Comentario ocultado por moderación]' if comment.is_hidden else comment.body }}</p>
+          {% if can_moderate %}
+            <form method="POST" action="{{ url_for('moderate_forum_comment', comment_id=comment.id, embed=request.args.get('embed') if request.args.get('embed') == '1' else none) }}" {% if not comment.is_hidden %}onsubmit="return confirm('¿Ocultar este comentario para los miembros?');"{% endif %}>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="space-button {{ 'secondary' if comment.is_hidden else 'danger' }}" name="action" value="{{ 'restore' if comment.is_hidden else 'hide' }}" type="submit">{{ 'Restaurar' if comment.is_hidden else 'Ocultar comentario' }}</button>
+            </form>
+          {% endif %}
+          {% if can_comment and not comment.is_hidden %}
+            <details class="forum-reply-control">
+              <summary>Responder</summary>
+              <form method="POST" action="{{ discussion_url }}{% if request.args.get('embed') == '1' %}?embed=1{% endif %}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                <label class="sr-only" for="reply-{{ comment.id }}">Respuesta a {{ comment.author_name }}</label>
+                <textarea id="reply-{{ comment.id }}" name="body" maxlength="2000" rows="2" required placeholder="Escribe una respuesta"></textarea>
+                <button class="space-button secondary" type="submit">Enviar respuesta</button>
+              </form>
+            </details>
+          {% endif %}
+          {% if comment.replies %}
+            <div class="forum-replies">{{ render_comments(comment.replies, can_moderate, can_comment, discussion_url) }}</div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    {% endmacro %}
+
+    {% if comments %}
+      <div class="forum-comment-list">{{ render_comments(comments, can_moderate, can_comment, discussion_url) }}</div>
+    {% else %}
+      <p class="space-empty-inline">Todavía no hay comentarios en esta conversación.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

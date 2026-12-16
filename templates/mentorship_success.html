@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mentoría confirmada · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='opportunities.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container opportunities-page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="opportunity-messages" role="status">
+        {% for category, message in messages %}
+          <p class="opportunity-message {{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  <section class="mentorship-success-card" aria-labelledby="mentorship-success-title">
+    <span class="mentorship-success-check" aria-hidden="true">✓</span>
+    <p class="opportunities-eyebrow">Pago confirmado</p>
+    <h1 id="mentorship-success-title">¡Éxito de Mentoría!</h1>
+    <p class="mentorship-success-intro">Tu plan ya está activo. Revisa los datos de tu contratación y agenda tu primera sesión con {{ opportunity.mentor_name }}.</p>
+    <dl class="mentorship-transaction-details">
+      <div><dt>Mentoría</dt><dd>{{ opportunity.title }}</dd></div>
+      <div><dt>Mentor/a</dt><dd>{{ opportunity.mentor_name }}</dd></div>
+      <div><dt>Plan contratado</dt><dd>{{ plan.name }}</dd></div>
+      <div><dt>Monto del plan</dt><dd>${{ "{:,}".format(checkout.amount_clp or plan.total).replace(",", ".") }} CLP</dd></div>
+      <div><dt>Medio de pago</dt><dd>{{ checkout.payment_provider or "Mercado Pago" }}</dd></div>
+      <div><dt>Fecha de compra</dt><dd>{{ checkout.created_at_display|fecha_hora }}</dd></div>
+      <div><dt>Estado</dt><dd>Activo hasta {{ entitlement.active_until|fecha }}</dd></div>
+    </dl>
+    {% if sessions %}
+      <div class="mentorship-success-sessions">
+        <h2>Sesiones agendadas</h2>
+        {% for appointment in sessions %}
+          <p>{{ appointment.scheduled_at|fecha_hora }}
+            {% if appointment.meeting_url %} · <a href="{{ appointment.meeting_url }}" target="_blank" rel="noopener noreferrer">Unirme a la videollamada</a>{% else %} · Link de Meet/Zoom pendiente{% endif %}
+          </p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <form class="mentorship-booking-form" method="post" action="{{ url_for('opportunities.schedule_mentorship_session', checkout_id=checkout.checkout_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="firstSessionAt">Fecha y hora de tu primera sesión</label>
+      <div>
+        <input id="firstSessionAt" name="scheduled_at" type="datetime-local" required>
+        <input name="meeting_url" type="url" placeholder="Link HTTPS de Meet/Zoom (opcional)" aria-label="Link de videollamada opcional">
+        <button class="opportunity-button" type="submit">Agendar Primera Sesión</button>
+      </div>
+    </form>
+    <a class="mentorship-profile-link" href="{{ url_for('my_profile') }}#mentorships">Ir a Mis Mentorías Activas</a>
+  </section>
+</main>
+<script>
+  const firstSessionAt = document.getElementById('firstSessionAt');
+  if (firstSessionAt) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    firstSessionAt.min = now.toISOString().slice(0, 16);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+.advertisement-feed {
+  margin: 22px 0 28px;
+}
+
+.advertisement-feed-heading,
+.advertisement-admin-heading,
+.advertisement-admin-list-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.advertisement-feed-heading h2,
+.advertisement-admin-heading h1,
+.advertisement-admin-list-heading h2 {
+  margin: 4px 0 0;
+}
+
+.advertisement-eyebrow {
+  color: #ffb064;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.advertisement-feed-note,
+.advertisement-admin-category {
+  color: #a7b0c1;
+  font-size: 0.76rem;
+}
+
+.advertisement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+}
+
+.advertisement-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1d2638, #151c2b);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.advertisement-art {
+  position: relative;
+  display: flex;
+  min-height: 132px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 30%, rgba(255, 133, 44, 0.25), transparent 34%),
+    linear-gradient(125deg, #2a3244, #1a2232 65%, #352519);
+}
+
+.advertisement-art--weights {
+  background:
+    radial-gradient(circle at 72% 34%, rgba(244, 126, 36, 0.3), transparent 36%),
+    linear-gradient(135deg, #302a27, #1b2230 62%, #39271d);
+}
+
+.advertisement-art--equipment {
+  background:
+    radial-gradient(circle at 30% 36%, rgba(255, 176, 100, 0.2), transparent 35%),
+    linear-gradient(135deg, #29303a, #192232 62%, #34281f);
+}
+
+.advertisement-art--sportswear {
+  background:
+    radial-gradient(circle at 72% 30%, rgba(210, 128, 77, 0.24), transparent 36%),
+    linear-gradient(135deg, #292d38, #1a2231 62%, #34251f);
+}
+
+.advertisement-art--supplements {
+  background:
+    radial-gradient(circle at 30% 36%, rgba(255, 164, 77, 0.24), transparent 34%),
+    linear-gradient(135deg, #302e2a, #1a2231 62%, #35281e);
+}
+
+.advertisement-art::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 14, 22, 0.08), rgba(10, 14, 22, 0.42));
+  content: "";
+  pointer-events: none;
+}
+
+.advertisement-art::after {
+  position: absolute;
+  z-index: 2;
+  right: -24px;
+  bottom: -72px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(255, 159, 73, 0.22);
+  border-radius: 50%;
+  content: "";
+}
+
+.advertisement-art img {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62) saturate(0.76);
+}
+
+.advertisement-art-icon {
+  position: relative;
+  z-index: 3;
+  width: 78px;
+  height: 78px;
+  color: #ffb064;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  filter: drop-shadow(0 5px 16px rgba(255, 130, 42, 0.2));
+  opacity: 0.9;
+}
+
+.advertisement-label {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 154, 66, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 122, 24, 0.12);
+  color: #ffc184;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.advertisement-art .advertisement-label {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+}
+
+.advertisement-copy {
+  display: flex;
+  min-height: 178px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px 16px 16px;
+}
+
+.advertisement-meta {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: #aab4c6;
+  font-size: 0.7rem;
+}
+
+.advertisement-category {
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 154, 66, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 122, 24, 0.08);
+  color: #ffbd7b;
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.advertisement-copy h3 {
+  margin: 9px 0 6px;
+  color: #f7f8fb;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.advertisement-copy p {
+  margin: 0 0 14px;
+  color: #b6bfce;
+  font-size: 0.79rem;
+  line-height: 1.55;
+}
+
+.advertisement-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  color: #ffad68;
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.advertisement-action:hover {
+  color: #ffd0a4;
+}
+
+.advertisement-admin-page {
+  padding-top: 12px;
+  padding-bottom: 36px;
+}
+
+.advertisement-admin-heading {
+  padding: 12px 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.advertisement-admin-heading .small {
+  margin: 6px 0 0;
+  color: #aab4c6;
+}
+
+.advertisement-admin-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #aab4c6;
+  font-size: 0.76rem;
+}
+
+.advertisement-admin-count strong {
+  color: #ffad68;
+  font-size: 1.5rem;
+}
+
+.advertisement-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 350px) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.advertisement-editor-card,
+.advertisement-admin-item {
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(30, 38, 55, 0.98), rgba(20, 27, 41, 0.98));
+}
+
+.advertisement-editor-card h2,
+.advertisement-admin-list-heading h2 {
+  margin: 10px 0 14px;
+  color: #f7f8fb;
+  font-size: 1.15rem;
+}
+
+.advertisement-editor-form {
+  display: grid;
+  gap: 11px;
+}
+
+.advertisement-editor-form > label {
+  display: grid;
+  gap: 6px;
+  color: #c2cad7;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.advertisement-editor-form label span {
+  color: #8995a8;
+  font-weight: 400;
+}
+
+.advertisement-editor-form input:not([type="checkbox"]),
+.advertisement-editor-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  background: #101725;
+  color: #f7f8fb;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.advertisement-editor-form input:focus,
+.advertisement-editor-form textarea:focus {
+  border-color: #ef8b3c;
+  outline: 2px solid rgba(239, 139, 60, 0.2);
+}
+
+.advertisement-editor-form textarea {
+  resize: vertical;
+}
+
+.advertisement-editor-form .advertisement-active-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.advertisement-active-control input {
+  accent-color: #f47e24;
+}
+
+.advertisement-admin-list {
+  display: grid;
+  gap: 12px;
+}
+
+.advertisement-admin-list-heading {
+  margin-bottom: 0;
+}
+
+.advertisement-admin-list-heading h2 {
+  margin-bottom: 0;
+}
+
+.advertisement-admin-item-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.advertisement-admin-item-heading h3 {
+  margin: 8px 0 0;
+  color: #f7f8fb;
+  font-size: 0.96rem;
+}
+
+.advertisement-update-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.advertisement-update-form > label:nth-of-type(4),
+.advertisement-update-form > label:nth-of-type(5),
+.advertisement-update-form > label:nth-of-type(6),
+.advertisement-update-form > .advertisement-active-control,
+.advertisement-update-form > .advertisement-admin-actions {
+  grid-column: 1 / -1;
+}
+
+.advertisement-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.advertisement-admin-actions form {
+  margin: 0;
+}
+
+.advertisement-empty {
+  padding: 18px;
+  color: #aab4c6;
+}
+
+@media (max-width: 760px) {
+  .advertisement-admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .advertisement-feed-heading,
+  .advertisement-admin-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .advertisement-update-form {
+    grid-template-columns: 1fr;
+  }
+
+  .advertisement-update-form > label,
+  .advertisement-update-form > .advertisement-admin-actions {
+    grid-column: auto;
+  }
+}

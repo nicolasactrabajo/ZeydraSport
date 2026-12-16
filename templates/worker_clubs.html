@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis clubes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club_space.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container worker-clubs-page">
+  <header class="space-page-heading">
+    <div>
+      <p class="space-eyebrow">Panel de gestión</p>
+      <h1>Clubes a mi cargo</h1>
+      <p class="small">Administra participantes, publicaciones, actividades e información.</p>
+    </div>
+  </header>
+
+  {% if clubs %}
+    <div class="worker-club-grid">
+      {% for club in clubs %}
+        <article class="worker-club-card">
+          <img src="{{ club.image_url or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="Imagen de {{ club.name }}">
+          <div class="worker-club-body">
+            <div class="space-tags"><span>{{ club.category }}</span><span>{{ club.comuna }}</span></div>
+            <h2>{{ club.name }}</h2>
+            <p>{{ club.member_count or 0 }} participante{% if (club.member_count or 0) != 1 %}s{% endif %}</p>
+            <div class="worker-club-actions">
+              <a class="btn small" href="{{ url_for('club_detail', club_id=club.id) }}">Abrir gestión</a>
+              <a class="btn small outline" href="{{ url_for('edit_club', club_id=club.id) }}">Editar información</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="space-empty-state">
+      <div class="space-empty-symbol" aria-hidden="true">＋</div>
+      <h2>Aún no tienes un club asignado</h2>
+      <p>Pide al administrador que te asigne un club para comenzar a gestionar su comunidad.</p>
+    </section>
+  {% endif %}
+</main>
+</body>
+</html>

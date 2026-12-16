@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Administrar Clubes</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+
+{% include 'menu.html' %}
+
+<main class="container club-admin-page">
+    <header class="club-admin-heading">
+        <div>
+            <p class="admin-eyebrow">Panel de administración</p>
+            <h1>Clubes</h1>
+            <p class="small">Busca, filtra y actualiza la información de cada club.</p>
+        </div>
+        <nav class="club-admin-actions" aria-label="Acciones de clubes">
+            <a class="btn" href="{{ url_for('create_club') }}">＋ Crear club</a>
+            <a class="btn outline" href="{{ url_for('manage_labels') }}">Gestionar etiquetas</a>
+        </nav>
+    </header>
+
+    {% set club_comunas = clubs | map(attribute='comuna') | unique | sort %}
+    {% set club_deportes = clubs | map(attribute='category') | unique | sort %}
+    <section class="club-filter-panel" aria-label="Filtros de clubes">
+        <div class="club-filter-heading">
+            <div>
+                <h2>Filtrar clubes</h2>
+                <p class="small"><span id="clubResultCount">{{ clubs|length }}</span> resultados</p>
+            </div>
+            <button class="btn outline small" type="button" id="clearClubFilters">Limpiar filtros</button>
+        </div>
+        <div class="club-filter-groups">
+            <fieldset class="club-filter-group filter-comuna">
+                <legend>Comuna</legend>
+                <label for="adminFilterComuna">Ubicación</label>
+                <select id="adminFilterComuna">
+                    <option value="all">Todas las comunas</option>
+                    {% for comuna in club_comunas %}
+                    <option value="{{ comuna }}">{{ comuna }}</option>
+                    {% endfor %}
+                </select>
+            </fieldset>
+            <fieldset class="club-filter-group filter-sport">
+                <legend>Deporte / categoría</legend>
+                <label for="adminFilterSport">Disciplina</label>
+                <select id="adminFilterSport">
+                    <option value="all">Todos los deportes</option>
+                    {% for deporte in club_deportes %}
+                    <option value="{{ deporte }}">{{ deporte }}</option>
+                    {% endfor %}
+                </select>
+            </fieldset>
+            <fieldset class="club-filter-group filter-search">
+                <legend>Búsqueda</legend>
+                <label for="adminClubSearch">Nombre del club</label>
+                <input id="adminClubSearch" type="search" placeholder="Ej. Magnus Taekwondo">
+            </fieldset>
+        </div>
+    </section>
+
+    <section class="club-table-section" aria-label="Listado de clubes">
+        <div class="club-table-wrap">
+            <table class="club-admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Deporte</th>
+                        <th>Comuna</th>
+                        <th>Responsable</th>
+                        <th>Horario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="adminClubsRows">
+                {% for c in clubs %}
+                    <tr data-name="{{ c.name }}" data-category="{{ c.category }}" data-comuna="{{ c.comuna }}">
+                        <td>{{ c.id }}</td>
+                        <td class="club-table-name">{{ c.name }}</td>
+                        <td>{{ c.category }}</td>
+                        <td>{{ c.comuna }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('assign_club_worker', club_id=c.id) }}" class="club-owner-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <label class="sr-only" for="club-owner-{{ c.id }}">Responsable de {{ c.name }}</label>
+                                <select id="club-owner-{{ c.id }}" name="worker_id">
+                                    <option value="">Sin asignar</option>
+                                    {% for worker in workers %}
+                                    <option value="{{ worker.id }}" {% if c.worker_id == worker.id %}selected{% endif %}>{{ worker.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn small" type="submit">Asignar</button>
+                            </form>
+                        </td>
+                        <td>{{ c.schedule or 'Sin horario' }}</td>
+                        <td class="club-row-actions">
+                            <a class="btn small" href="{{ url_for('edit_club', club_id=c.id) }}">Editar</a>
+                            <form method="POST" action="{{ url_for('delete_club', club_id=c.id) }}"
+                                  onsubmit="return confirm('¿Eliminar este club? Esta acción no se puede deshacer.')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="btn small danger" type="submit">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                    <tr id="clubNoResults" hidden>
+                        <td colspan="7" class="club-empty-state">No hay clubes que coincidan con esos filtros.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+  const comunaFilter = document.getElementById('adminFilterComuna');
+  const sportFilter = document.getElementById('adminFilterSport');
+  const clubSearch = document.getElementById('adminClubSearch');
+  const clubRows = [...document.querySelectorAll('#adminClubsRows tr[data-name]')];
+  const resultCount = document.getElementById('clubResultCount');
+  const noResults = document.getElementById('clubNoResults');
+
+  const normalize = (value) => (value || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  function applyClubFilters() {
+    const comuna = normalize(comunaFilter.value);
+    const sport = normalize(sportFilter.value);
+    const search = normalize(clubSearch.value);
+    let visible = 0;
+
+    clubRows.forEach((row) => {
+      const matches = (comuna === 'all' || normalize(row.dataset.comuna) === comuna)
+        && (sport === 'all' || normalize(row.dataset.category) === sport)
+        && normalize(row.dataset.name).includes(search);
+      row.hidden = !matches;
+      if (matches) visible++;
+    });
+
+    resultCount.textContent = visible;
+    noResults.hidden = visible > 0;
+  }
+
+  comunaFilter.addEventListener('change', applyClubFilters);
+  sportFilter.addEventListener('change', applyClubFilters);
+  clubSearch.addEventListener('input', applyClubFilters);
+  document.getElementById('clearClubFilters').addEventListener('click', () => {
+    comunaFilter.value = 'all';
+    sportFilter.value = 'all';
+    clubSearch.value = '';
+    applyClubFilters();
+  });
+</script>
+
+</body>
+</html>

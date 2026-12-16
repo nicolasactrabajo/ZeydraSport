@@ -1,0 +1,10 @@
+{
+  "name": "zeydrasport-dashboard-styles",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./static/tailwind.css -o ./static/tailwind.generated.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

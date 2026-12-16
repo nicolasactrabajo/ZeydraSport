@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Encuentra clubes deportivos, descubre actividades y conecta con comunidades de tu ciudad en ZeydraSport.">
+  <title>ZeydraSport | Conecta con el deporte</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body class="landing-page">
+  <header class="landing-header" id="inicio">
+    <div class="landing-container landing-nav">
+      {% set logo_href = '#inicio' %}
+      {% include "brand_logo.html" %}
+      <input type="checkbox" id="landing-menu" aria-label="Abrir menú">
+      <label class="landing-menu-toggle" for="landing-menu" aria-label="Abrir navegación">
+        <span></span><span></span><span></span>
+      </label>
+      <nav class="landing-navbar" aria-label="Navegación principal">
+        <a href="#que-es">ZeydraSport</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#funcionalidades">Qué puedes hacer</a>
+        <a href="#contacto">Contacto</a>
+        <a class="landing-login" href="{{ url_for('login') }}">Iniciar sesión <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="landing-container hero-layout">
+        <div class="hero-copy">
+          <p class="landing-kicker"><span></span> Tu comunidad deportiva empieza aquí</p>
+          <h1>Conecta. Participa.<br><em>Vive el deporte.</em></h1>
+          <p class="hero-description">Encuentra clubes deportivos, descubre actividades cerca de ti y forma parte de comunidades que comparten tu pasión.</p>
+          <div class="hero-actions">
+            <a class="landing-button landing-button-light" href="{{ url_for('login') }}">Explorar clubes <span aria-hidden="true">↗</span></a>
+            <a class="landing-text-link" href="#que-es">Conocer ZeydraSport <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-note"><span class="hero-note-icon" aria-hidden="true">✦</span> Encuentra tu lugar en el deporte</div>
+        </div>
+        <div class="hero-art" aria-label="Ilustración deportiva de ZeydraSport" role="img">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <div class="hero-art-glow"></div>
+          <img src="{{ url_for('static', filename='images/image (4).svg') }}" alt="">
+          <div class="hero-float-card hero-float-top"><span class="float-icon" aria-hidden="true">◉</span><span><strong>Clubes cerca de ti</strong><small>Tu próxima comunidad te espera</small></span></div>
+          <div class="hero-float-card hero-float-bottom"><span class="float-icon orange-icon" aria-hidden="true">↗</span><span><strong>Siempre en movimiento</strong><small>Actividades para compartir</small></span></div>
+        </div>
+      </div>
+      <div class="hero-bottom-band" aria-hidden="true"><span>DEPORTE</span><span>COMUNIDAD</span><span>CONEXIÓN</span></div>
+    </section>
+
+    <section class="landing-section about-section" id="que-es">
+      <div class="landing-container">
+        <div class="about-layout">
+          <div class="about-visual">
+            <img src="{{ url_for('static', filename='images/image (4).svg') }}" alt="Personas conectadas por su pasión por el deporte">
+            <div class="about-image-caption"><span>Más que encontrar un club</span><strong>Encuentra tu comunidad.</strong></div>
+            <span class="about-stamp" aria-hidden="true">ZS</span>
+          </div>
+          <div class="about-copy">
+            <p class="section-kicker">El deporte nos conecta</p>
+            <h2>¿Qué es <span>ZeydraSport?</span></h2>
+            <p>ZeydraSport es una plataforma que conecta personas con clubes deportivos y actividades de su comunidad. Un espacio para descubrir nuevas disciplinas, acercarte a clubes y vivir el deporte junto a otras personas.</p>
+            <div class="about-pillars">
+              <article class="pillar-card"><span class="pillar-icon" aria-hidden="true">⌂</span><div><h3>Clubes</h3><p>Encuentra el lugar para practicar lo que te apasiona.</p></div></article>
+              <article class="pillar-card"><span class="pillar-icon" aria-hidden="true">◎</span><div><h3>Comunidad</h3><p>Conecta con personas que comparten tus intereses.</p></div></article>
+              <article class="pillar-card"><span class="pillar-icon" aria-hidden="true">↗</span><div><h3>Actividades</h3><p>Descubre encuentros, novedades y próximos eventos.</p></div></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section steps-section" id="como-funciona">
+      <div class="landing-container">
+        <div class="section-heading section-heading-light">
+          <p class="section-kicker">Tu camino al equipo</p>
+          <h2>¿Cómo funciona?</h2>
+          <p>Cuatro pasos sencillos para pasar de buscar a ser parte.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">⌕</span><h3>Explora</h3><p>Encuentra clubes y actividades que se ajusten a tus intereses.</p><span class="step-arrow" aria-hidden="true">↗</span></article>
+          <article class="step-card"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">＋</span><h3>Solicita unirte</h3><p>Envía una solicitud al club que te gustaría conocer.</p><span class="step-arrow" aria-hidden="true">↗</span></article>
+          <article class="step-card"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">✓</span><h3>Forma parte</h3><p>El Trabajador acepta tu solicitud y pasas a ser miembro.</p><span class="step-arrow" aria-hidden="true">↗</span></article>
+          <article class="step-card"><span class="step-number">04</span><span class="step-icon" aria-hidden="true">✦</span><h3>Participa</h3><p>Consulta actividades, novedades y publicaciones del club.</p><span class="step-arrow" aria-hidden="true">↗</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section features-section" id="funcionalidades">
+      <div class="landing-container">
+        <div class="section-heading">
+          <p class="section-kicker">Todo en un mismo lugar</p>
+          <h2>Todo lo que puedes hacer<br><span>en ZeydraSport</span></h2>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card feature-card-large"><span class="feature-icon" aria-hidden="true">⌕</span><span class="feature-index">01 / DESCUBRE</span><h3>Explorar clubes</h3><p>Busca clubes por deporte, comuna y lo que te mueve.</p><span class="feature-decoration" aria-hidden="true">↗</span></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true">＋</span><span class="feature-index">02 / CONECTA</span><h3>Solicitar ingreso</h3><p>Acércate a un club y solicita formar parte de su comunidad.</p></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-index">03 / ORGANIZA</span><h3>Actividades y calendario</h3><p>Revisa fechas y mantén tus próximos encuentros a la vista.</p></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true">✦</span><span class="feature-index">04 / ENTÉRATE</span><h3>Novedades</h3><p>Sigue las publicaciones y noticias de los clubes.</p></article>
+          <article class="feature-card"><span class="feature-icon" aria-hidden="true">◎</span><span class="feature-index">05 / COMPARTE</span><h3>Comunidad</h3><p>Conversa y comparte con personas que disfrutan el deporte.</p></article>
+          <article class="feature-card feature-card-highlight"><span class="feature-icon" aria-hidden="true">◉</span><span class="feature-index">06 / VIVELO</span><h3>Eventos destacados</h3><p>Descubre actividades especiales y encuentra tu próximo plan.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section audience-section">
+      <div class="landing-container">
+        <div class="section-heading audience-heading">
+          <p class="section-kicker">Un espacio para crecer juntos</p>
+          <h2>Una plataforma <span>para todos</span></h2>
+        </div>
+        <div class="audience-grid">
+          <article class="audience-card audience-user">
+            <div class="audience-top"><span class="audience-symbol" aria-hidden="true">○</span><span class="audience-label">PARA QUIENES PARTICIPAN</span></div>
+            <h3>Usuario</h3>
+            <p>Descubre un club que se sienta como tuyo y vive nuevas experiencias deportivas.</p>
+            <ul><li>Explora clubes y actividades</li><li>Solicita incorporarte a un club</li><li>Participa en las actividades</li><li>Mantente informado de novedades</li></ul>
+            <a href="{{ url_for('login') }}" class="audience-link">Encuentra tu comunidad <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="audience-card audience-worker">
+            <div class="audience-top"><span class="audience-symbol" aria-hidden="true">◈</span><span class="audience-label">PARA QUIENES LIDERAN</span></div>
+            <h3>Trabajador</h3>
+            <p>Organiza tu espacio deportivo y acompaña a las personas que lo hacen crecer.</p>
+            <ul><li>Administra tu club</li><li>Revisa solicitudes de ingreso</li><li>Gestiona a tus miembros</li><li>Publica actividades e informa a tu comunidad</li></ul>
+            <a href="{{ url_for('login') }}" class="audience-link">Gestiona tu comunidad <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-cta">
+      <div class="landing-container cta-content">
+        <div><p class="section-kicker">Tu próxima historia deportiva</p><h2>Encuentra tu<br>próximo club.</h2><p>Descubre nuevas actividades, conoce personas y encuentra una comunidad que te inspire a seguir en movimiento.</p></div>
+        <a class="landing-button landing-button-light" href="{{ url_for('login') }}">Explorar clubes <span aria-hidden="true">↗</span></a>
+        <span class="cta-orbit cta-orbit-one" aria-hidden="true"></span><span class="cta-orbit cta-orbit-two" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <section class="landing-section contact-section" id="contacto">
+      <div class="landing-container contact-layout">
+        <div class="contact-copy">
+          <p class="section-kicker">Estamos para ayudarte</p>
+          <h2>Hablemos de<br><span>deporte.</span></h2>
+          <p>¿Tienes una pregunta o quieres saber más sobre ZeydraSport? Escríbenos, nos encantará conversar contigo.</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-top"><span class="contact-icon" aria-hidden="true">✉</span><span>CONTACTO</span></div>
+          <h3>Conectemos</h3>
+          <a href="mailto:contacto@zeydrasport.com">contacto@zeydrasport.com <span aria-hidden="true">↗</span></a>
+          <div class="contact-divider"></div>
+          <p>Respondemos tus consultas y te ayudamos a encontrar tu próximo espacio deportivo.</p>
+        </div>
+      </div>
+      <footer class="landing-footer"><div class="landing-container"><span>© ZeydraSport</span><span>Conecta. Participa. Vive el deporte.</span><a href="#inicio">Volver arriba ↑</a></div></footer>
+    </section>
+  </main>
+
+  <script>
+    const menuCheckbox = document.getElementById('landing-menu');
+    const navbar = document.querySelector('.landing-navbar');
+    menuCheckbox.addEventListener('change', () => navbar.classList.toggle('open', menuCheckbox.checked));
+    document.querySelectorAll('.landing-navbar a').forEach(link => {
+      link.addEventListener('click', () => {
+        menuCheckbox.checked = false;
+        navbar.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

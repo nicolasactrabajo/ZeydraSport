@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Gestión de Usuarios</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+
+{% include 'menu.html' %}
+
+<main class="container users-admin-page">
+    <header class="users-page-heading">
+        <div>
+            <p class="admin-eyebrow">Panel de administración</p>
+            <h1>Usuarios registrados</h1>
+            <p class="small">Administra roles, consulta actividad y gestiona el acceso.</p>
+        </div>
+        <span class="users-total"><strong>{{ users|length }}</strong> cuentas</span>
+    </header>
+
+    <section class="users-toolbar" aria-label="Filtros de usuarios">
+        <div class="users-filter-field">
+            <label for="roleFilter">Filtrar por rol</label>
+            <select id="roleFilter">
+                <option value="all">Todos los roles</option>
+                <option value="admin">Administradores</option>
+                <option value="trabajador">Trabajadores</option>
+                <option value="usuario">Usuarios</option>
+            </select>
+        </div>
+        <div class="users-filter-field users-search-field">
+            <label for="userSearch">Buscar usuario</label>
+            <input id="userSearch" type="search" placeholder="Nombre o correo electrónico">
+        </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for cat, msg in messages %}
+            <div class="message {{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="users-table-wrap">
+        <table id="usersTable" class="users-admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Última sesión</th>
+                    <th>Perfil</th>
+                    <th>Administración</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr data-role="{{ u.role }}">
+                    <td class="user-id-cell">{{ u.id }}</td>
+                    <td class="user-identity-cell">
+                        <strong class="col-name">{{ u.name or 'Sin nombre' }}</strong>
+                        <span class="col-email">{{ u.email }}</span>
+                    </td>
+                    <td><span class="user-role-badge role-{{ u.role }}">{{ u.role }}</span></td>
+                    <td class="user-activity-cell">
+                        {% if u.last_login %}
+                          <time datetime="{{ u.last_login }}">{{ u.last_login_display }}</time>
+                        {% else %}
+                          <span class="activity-empty">Sin sesiones registradas</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="btn small outline" href="{{ url_for('profile', user_id=u.id) }}">Ver perfil</a>
+                    </td>
+                    <td class="user-actions-cell">
+                        {% if role == "admin" %}
+                          {% if u.email|lower == primary_admin_email %}
+                            <span class="protected-user-label">Administrador principal · rol fijo</span>
+                          {% else %}
+                            <form class="user-role-form" method="POST" action="{{ url_for('change_role') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="user_id" value="{{ u.id }}">
+                                <label class="sr-only" for="role-{{ u.id }}">Cambiar rol de {{ u.name }}</label>
+                                <select id="role-{{ u.id }}" name="new_role">
+                                    <option value="usuario" {% if u.role=='usuario' %}selected{% endif %}>Usuario</option>
+                                    <option value="trabajador" {% if u.role=='trabajador' %}selected{% endif %}>Trabajador</option>
+                                    <option value="admin" {% if u.role=='admin' %}selected{% endif %}>Admin</option>
+                                </select>
+                                <button class="btn small" type="submit">Guardar rol</button>
+                            </form>
+                            {% if u.id == current_user_id %}
+                              <span class="protected-user-label">Cuenta actual · no se puede eliminar</span>
+                            {% else %}
+                              <form class="delete-user-form" method="POST" action="{{ url_for('delete_user', user_id=u.id) }}"
+                                    onsubmit="return confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.');">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                  <button class="btn small danger" type="submit">Eliminar usuario</button>
+                              </form>
+                            {% endif %}
+                          {% endif %}
+                        {% else %}
+                          <span class="activity-empty">Solo administradores</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p id="noResults" class="users-no-results" hidden>No hay usuarios que coincidan con la búsqueda.</p>
+</main>
+
+</body>
+</html>

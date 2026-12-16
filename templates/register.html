@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Registro - ZeydraSport</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='register.css') }}">
+  <script src="{{ url_for('static', filename='register.js') }}" defer></script>
+</head>
+<body class="auth-page auth-register">
+
+  <main class="auth-layout">
+    <section class="auth-brand-panel" aria-label="ZeydraSport">
+      <div class="auth-brand">
+        {% include "brand_logo.html" %}
+      </div>
+      <div class="auth-brand-copy">
+        <span class="auth-kicker">Deporte · Comunidad · Crecimiento</span>
+        <h1>Encuentra tu<br>lugar en el juego.</h1>
+        <p>Únete a una comunidad que comparte tu pasión y descubre nuevas formas de vivir el deporte.</p>
+      </div>
+      <span class="auth-sport-mark" aria-hidden="true">ZS</span>
+    </section>
+
+    <section class="form-wrap auth-card">
+      <span class="auth-card-kicker">Comienza hoy</span>
+      <h2>Crea tu cuenta</h2>
+      <p class="auth-description">Completa tus datos para sumarte a ZeydraSport.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+        {% for cat, msg in messages %}
+          <div class="message {{cat}}" role="status">{{ msg }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form id="register-form" method="post" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="register-name">Nombre <span>(opcional)</span></label>
+      <input id="register-name" type="text" name="name" placeholder="¿Cómo te llamas?" autocomplete="name">
+      <label for="register-email">Correo electrónico</label>
+      <input id="register-email" type="email" name="email" placeholder="nombre@correo.com" autocomplete="email" required>
+      <label for="register-password">Contraseña</label>
+      <input id="register-password" type="password" name="password" placeholder="Crea una contraseña" autocomplete="new-password" minlength="8" aria-describedby="register-password-hint" required>
+      <div class="password-strength" data-level="weak">
+        <div class="password-strength__heading">
+          <span id="register-password-level" aria-live="polite">Poco segura</span>
+        </div>
+        <div
+          class="password-strength__meter"
+          role="meter"
+          aria-label="Seguridad de la contraseña"
+          aria-valuemin="0"
+          aria-valuemax="3"
+          aria-valuenow="0"
+          aria-valuetext="Poco segura"
+        >
+          <span class="password-strength__fill"></span>
+        </div>
+        <p id="register-password-hint" class="password-strength__hint">
+          Usa al menos 8 caracteres e incluye letras y números.
+        </p>
+      </div>
+      <button class="btn auth-submit" type="submit">Crear cuenta <span aria-hidden="true">→</span></button>
+    </form>
+
+    <p class="small">
+      ¿Ya tienes una cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a>
+    </p>
+
+    </section>
+  </main>
+
+</body>
+</html>

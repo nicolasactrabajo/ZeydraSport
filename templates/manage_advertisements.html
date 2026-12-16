@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publicidad · Administración</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='advertisements.css') }}">
+</head>
+<body>
+
+{% include 'menu.html' %}
+
+<main class="container advertisement-admin-page">
+  <header class="advertisement-admin-heading">
+    <div>
+      <p class="admin-eyebrow">Panel de administración</p>
+      <h1>Publicidad</h1>
+      <p class="small">Crea anuncios deportivos y controla dónde aparecen.</p>
+    </div>
+    <div class="advertisement-admin-count">
+      <strong>{{ advertisements|selectattr('active', 'equalto', true)|list|length }}</strong>
+      <span>activos · {{ advertisements|length }} en total</span>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="messages">
+        {% for cat, msg in messages %}
+          <div class="message {{ cat }}" role="status">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <section class="advertisement-admin-layout">
+    <article class="card advertisement-editor-card">
+      <span class="advertisement-label">Nuevo anuncio</span>
+      <h2>Crear publicidad</h2>
+      <form method="post" class="advertisement-editor-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="create">
+        <label>Marca
+          <input name="brand" maxlength="80" required placeholder="Ej. Tienda deportiva">
+        </label>
+        <label>Nombre del anuncio
+          <input name="title" maxlength="120" required placeholder="Ej. Equipa tu próxima rutina">
+        </label>
+        <label>Categoría
+          <input name="category" maxlength="60" required placeholder="Ej. Pesas, ropa deportiva">
+        </label>
+        <label>Texto breve
+          <textarea name="description" maxlength="300" rows="3" required placeholder="Describe brevemente el producto o la oferta"></textarea>
+        </label>
+        <label>Enlace de destino
+          <input name="target_url" type="url" maxlength="2048" required placeholder="https://...">
+        </label>
+        <label>URL de imagen <span>(opcional)</span>
+          <input name="image_url" type="url" maxlength="2048" placeholder="https://...">
+        </label>
+        <label class="advertisement-active-control">
+          <input type="checkbox" name="active" checked>
+          Publicar al guardar
+        </label>
+        <button class="btn" type="submit">Crear anuncio</button>
+      </form>
+    </article>
+
+    <section class="advertisement-admin-list" aria-labelledby="advertisement-list-title">
+      <div class="advertisement-admin-list-heading">
+        <div>
+          <span class="advertisement-eyebrow">Contenido comercial</span>
+          <h2 id="advertisement-list-title">Anuncios existentes</h2>
+        </div>
+      </div>
+
+      {% if advertisements %}
+        {% for advertisement in advertisements %}
+          <article class="card advertisement-admin-item">
+            <div class="advertisement-admin-item-heading">
+              <div>
+                <span class="advertisement-label">{{ 'Activo' if advertisement.active else 'Pausado' }}</span>
+                <h3>{{ advertisement.brand }} · {{ advertisement.title }}</h3>
+              </div>
+              <span class="advertisement-admin-category">{{ advertisement.category }}</span>
+            </div>
+
+            <form method="post" class="advertisement-editor-form advertisement-update-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="action" value="update">
+              <input type="hidden" name="advertisement_id" value="{{ advertisement.id }}">
+              <label>Marca
+                <input name="brand" value="{{ advertisement.brand }}" maxlength="80" required>
+              </label>
+              <label>Nombre del anuncio
+                <input name="title" value="{{ advertisement.title }}" maxlength="120" required>
+              </label>
+              <label>Categoría
+                <input name="category" value="{{ advertisement.category }}" maxlength="60" required>
+              </label>
+              <label>Texto breve
+                <textarea name="description" maxlength="300" rows="2" required>{{ advertisement.description }}</textarea>
+              </label>
+              <label>Enlace de destino
+                <input name="target_url" type="url" value="{{ advertisement.target_url }}" maxlength="2048" required>
+              </label>
+              <label>URL de imagen <span>(opcional)</span>
+                <input name="image_url" type="url" value="{{ advertisement.image_url }}" maxlength="2048">
+              </label>
+              <label class="advertisement-active-control">
+                <input type="checkbox" name="active" {% if advertisement.active %}checked{% endif %}>
+                Anuncio activo
+              </label>
+              <div class="advertisement-admin-actions">
+                <button class="btn small" type="submit">Guardar cambios</button>
+              </div>
+            </form>
+
+            <div class="advertisement-admin-actions">
+              <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="advertisement_id" value="{{ advertisement.id }}">
+                <button class="btn small outline" type="submit" name="action" value="toggle">
+                  {{ 'Pausar' if advertisement.active else 'Reactivar' }}
+                </button>
+              </form>
+              <form method="post" onsubmit="return confirm('¿Eliminar este anuncio?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="advertisement_id" value="{{ advertisement.id }}">
+                <button class="btn small danger" type="submit" name="action" value="delete">Eliminar</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="card advertisement-empty">Aún no hay anuncios guardados.</p>
+      {% endif %}
+    </section>
+  </section>
+</main>
+
+</body>
+</html>

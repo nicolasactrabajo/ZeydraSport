@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat privado con {{ contact.name }} · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='direct_messages.css') }}">
+</head>
+<body>
+  {% include "menu.html" %}
+  <main class="container direct-messages-page">
+    <a class="messages-back" href="{{ url_for('direct_messages') }}">← Volver a mensajes</a>
+    <section class="conversation-panel">
+      <header class="conversation-heading">
+        <div class="contact-avatar" aria-hidden="true">{{ (contact.name or 'U')[:1]|upper }}</div>
+        <div><p class="messages-eyebrow">Chat privado · solo tú y {{ contact.name }}</p><h1>{{ contact.name }}</h1><span>{{ 'Trabajador' if contact.role == 'trabajador' else 'Administrador' }}</span></div>
+        <span class="conversation-lock" title="Conversación privada" aria-label="Conversación privada">⌑ Privado</span>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages">
+            {% for category, message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="conversation-history" aria-live="polite">
+        {% if messages %}
+          {% for message in messages %}
+            <article class="chat-bubble{% if message.sender_id|string == current_user_id %} chat-bubble-own{% endif %}">
+              <p>{{ message.body }}</p>
+              <time>{{ message.created_at|fecha_hora }}</time>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="conversation-empty"><span aria-hidden="true">✉</span><p>Esta conversación privada está lista. Envía el primer mensaje para comenzar.</p></div>
+        {% endif %}
+      </div>
+
+      <form class="message-composer" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="visually-hidden" for="message-body">Escribe un mensaje</label>
+        <textarea id="message-body" name="body" rows="2" maxlength="4000" placeholder="Escribe tu mensaje..." required></textarea>
+        <button class="btn" type="submit">Enviar <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="conversation-note">Tus mensajes solo son visibles para ti y para {{ contact.name }}.</p>
+    </section>
+  </main>
+</body>
+</html>

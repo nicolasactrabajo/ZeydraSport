@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notificaciones</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club_space.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container club-space-page">
+  <section class="club-space-section">
+    <div class="space-section-heading"><div><p class="space-eyebrow">Actividad de tu cuenta</p><h1>Notificaciones</h1></div></div>
+    {% if notifications %}
+      <div class="notification-list">
+        {% for notification in notifications %}
+          <a class="notification-card" href="{{ notification.target_url }}">
+            <div><strong>{{ notification.title }}</strong><p>{{ notification.message }}</p></div>
+            <time>{{ notification.created_at|fecha_hora }}</time>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="space-empty-inline">No tienes notificaciones todavía.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

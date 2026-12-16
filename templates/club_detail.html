@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ club.name }} · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club_space.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='club_space.js') }}" defer></script>
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container club-space-page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="space-flashes">{% for category, message in messages %}<p class="space-flash {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+
+  <header class="club-space-hero">
+    <div class="club-space-cover">
+      <img src="{{ club.image_url or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="Imagen de {{ club.name }}">
+    </div>
+    <div class="club-space-intro">
+      <p class="space-eyebrow">Espacio del club</p>
+      <h1>{{ club.name }}</h1>
+      <div class="space-tags"><span>{{ club.category }}</span><span>{{ club.comuna }}</span>{% if club.categories %}<span>{{ club.categories|join(' · ') }}</span>{% endif %}</div>
+      <p class="club-space-description">{{ club.description or 'Este club aún no ha añadido una descripción.' }}</p>
+      <div class="club-space-facts">
+        <div><span>Responsable</span><strong>{{ club.worker_name or 'Sin asignar' }}</strong>{% if club.worker_email %}<small>{{ club.worker_email }}</small>{% endif %}</div>
+        <div><span>Participantes</span><strong>{{ club.member_count or 0 }}</strong></div>
+        {% if club.schedule %}<div><span>Horario</span><strong>{{ club.schedule }}</strong></div>{% endif %}
+      </div>
+      {% if club.address %}<p class="space-address">{{ club.address }}</p>{% endif %}
+      <div class="club-space-hero-actions">
+        {% if is_manager %}
+          <a class="space-button secondary" href="{{ url_for('edit_club', club_id=club.id) }}">Editar información</a>
+        {% elif role == 'usuario' and is_member %}
+          <form method="POST" action="{{ url_for('leave_club', club_id=club.id) }}" onsubmit="return confirm('¿Quieres salir de este club?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="space-button secondary" type="submit">Salir del club</button></form>
+        {% elif role == 'usuario' and request_status == 'pendiente' %}
+          <span class="request-state pending">Solicitud pendiente</span>
+        {% elif role == 'usuario' %}
+          <form method="POST" action="{{ url_for('join_club', club_id=club.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="space-button primary" type="submit">Solicitar unirse</button></form>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if is_manager %}
+    <nav class="club-space-nav" aria-label="Secciones del club">
+      <a href="#requests">Solicitudes{% if pending_requests %}<span>{{ pending_requests|length }}</span>{% endif %}</a>
+      <a href="#diary">Diario</a><a href="#calendar">Calendario</a><a href="#participants">Participantes</a>
+    </nav>
+  {% elif is_member %}
+    <nav class="club-space-nav" aria-label="Secciones del club">
+      <a href="#diary">Diario</a><a href="#calendar">Calendario</a><a href="#participants">Participantes</a>
+    </nav>
+  {% endif %}
+
+  {% if is_manager %}
+    <section class="club-space-section manager-section" id="requests">
+      <div class="space-section-heading"><div><p class="space-eyebrow">Gestión</p><h2>Solicitudes de ingreso</h2></div><span class="space-count">{{ pending_requests|length }} pendientes</span></div>
+      {% if pending_requests %}
+        <div class="request-list">
+          {% for join_request in pending_requests %}
+            <article class="join-request-card">
+              <div class="request-person">
+                <img src="{{ join_request.user_avatar or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="">
+                <div><a href="{{ url_for('profile', user_id=join_request.user_id) }}"><strong>{{ join_request.user_name }}</strong></a><span>{{ join_request.user_email }}{% if join_request.user_comuna %} · {{ join_request.user_comuna }}{% endif %}</span></div>
+              </div>
+              <p>{{ join_request.message or 'No agregó un mensaje.' }}</p>
+              <div class="request-actions">
+                <a class="space-button secondary" href="{{ url_for('profile', user_id=join_request.user_id) }}">Ver perfil</a>
+                <form method="POST" action="{{ url_for('decide_club_request', club_id=club.id, request_id=join_request.id, decision='reject') }}" onsubmit="return confirm('¿Rechazar la solicitud de {{ join_request.user_name|e }}?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="space-button danger" type="submit">Rechazar</button></form>
+                <form method="POST" action="{{ url_for('decide_club_request', club_id=club.id, request_id=join_request.id, decision='accept') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="space-button primary" type="submit">Aceptar</button></form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}<p class="space-empty-inline">No hay solicitudes pendientes.</p>{% endif %}
+    </section>
+  {% endif %}
+
+  {% if is_member or is_manager %}
+    <section class="club-space-section" id="diary">
+      <div class="space-section-heading"><div><p class="space-eyebrow">Comunidad</p><h2>Diario del club</h2></div></div>
+      {% if is_manager %}
+        <form class="space-compose-form" method="POST" action="{{ url_for('create_club_post', club_id=club.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="compose-topline"><select name="kind" aria-label="Tipo de publicación"><option value="novedad">Novedad</option><option value="aviso">Aviso importante</option></select><span>Publicar como responsable del club</span></div>
+          <label class="sr-only" for="postTitle">Título</label><input id="postTitle" name="title" maxlength="120" placeholder="Título de la publicación" required>
+          <label class="sr-only" for="postBody">Contenido</label><textarea id="postBody" name="body" maxlength="3000" placeholder="Comparte una novedad o aviso con los participantes..." required></textarea>
+          <div class="compose-actions"><span>Visible para los participantes aceptados</span><button class="space-button primary" type="submit">Publicar</button></div>
+        </form>
+      {% endif %}
+      {% if posts %}
+        <div class="club-post-list">
+          {% for post in posts %}
+            <article class="club-post-card">
+              <div class="post-heading"><span class="post-kind {{ post.kind }}">{{ 'Aviso' if post.kind == 'aviso' else 'Novedad' }}</span><time>{{ post.created_at|fecha_hora }}</time></div>
+              <h3>{{ post.title }}</h3><p>{{ post.body }}</p><small>Publicado por {{ post.author_name }}</small>
+              <a class="space-button secondary" href="{{ post.discussion_url }}" data-club-discussion>Abrir conversación ({{ post.comment_count }})</a>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}<p class="space-empty-inline">Todavía no hay publicaciones para este club.</p>{% endif %}
+    </section>
+
+    <section class="club-space-section" id="calendar">
+      <div class="space-section-heading"><div><p class="space-eyebrow">Próximas fechas</p><h2>Actividades y calendario</h2></div></div>
+      {% if is_manager %}
+        <form class="space-activity-form" method="POST" enctype="multipart/form-data" action="{{ url_for('create_club_activity', club_id=club.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <h3>Crear actividad, entrenamiento o evento</h3>
+          <div class="activity-form-grid">
+            <div><label for="activityTitle">Nombre</label><input id="activityTitle" name="title" maxlength="120" required></div>
+            <div><label for="activityStarts">Fecha y hora</label><input id="activityStarts" type="datetime-local" name="starts_at" required></div>
+            <div><label for="activityLocation">Lugar</label><input id="activityLocation" name="location" placeholder="Dirección o punto de encuentro"></div>
+            <div class="activity-wide"><label for="activityDescription">Descripción</label><textarea id="activityDescription" name="description" rows="3"></textarea></div>
+            <div class="activity-wide"><label for="activityImage">Imagen (JPG, PNG o WEBP, máximo 8 MB)</label><input id="activityImage" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></div>
+          </div>
+          <div class="compose-actions"><span>Se añadirá al calendario del club.</span><button class="space-button primary" type="submit">Crear actividad</button></div>
+        </form>
+      {% endif %}
+      {% if activities %}
+        <div class="activity-list">
+          {% for activity in activities %}
+            <article class="activity-card">
+              <div class="activity-date"><strong>{{ activity.starts_at|fecha }}</strong><span>{{ activity.starts_at|hora }}</span></div>
+              <div class="activity-info">
+                {% if activity.image_url %}<img class="activity-image" src="{{ activity.image_url }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="Imagen de {{ activity.title }}" loading="lazy">{% endif %}
+                <h3>{{ activity.title }}</h3><p>{{ activity.description or 'Actividad del club' }}</p>{% if activity.location %}<span>{{ activity.location }}</span>{% endif %}<small>{{ activity.attendee_count }} confirmados · {{ activity.comment_count }} comentarios · Organiza {{ activity.author_name }}</small>
+                {% if is_member or is_manager %}<a class="space-button secondary" href="{{ activity.discussion_url }}" data-club-discussion>Conversación de la actividad ({{ activity.comment_count }})</a>{% endif %}
+                <span class="activity-status">{{ activity.starts_at|estado_actividad }}</span>
+                {% if is_manager %}
+                  {% if activity.promotion %}
+                    <span class="request-state {{ activity.promotion.status }}">{{ activity.promotion.status|capitalize }}</span>
+                    {% if activity.promotion.status == 'rechazada' and activity.promotion.rejection_reason %}<small>Motivo: {{ activity.promotion.rejection_reason }}</small>{% endif %}
+                  {% else %}
+                    <form method="POST" action="{{ activity.promotion_request_url }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="space-button secondary" type="submit">Solicitar promoción</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+              {% if role == 'usuario' and is_member %}
+                <form method="POST" action="{{ url_for('update_activity_attendance', activity_id=activity.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  {% if activity.id in attendance_ids %}<input type="hidden" name="attending" value="no"><button class="space-button secondary" type="submit">Cancelar asistencia</button>
+                  {% else %}<input type="hidden" name="attending" value="yes"><button class="space-button primary" type="submit">Confirmar asistencia</button>{% endif %}
+                </form>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}<p class="space-empty-inline">No hay actividades programadas.</p>{% endif %}
+    </section>
+
+    <section class="club-space-section" id="participants">
+      <div class="space-section-heading"><div><p class="space-eyebrow">Miembros aceptados</p><h2>Participantes</h2></div><span class="space-count">{{ members|length }}</span></div>
+      {% if members %}
+        <div class="participant-list">
+          {% for participant in members %}
+            <article class="participant-row">
+              <img src="{{ participant.avatar_url or url_for('static', filename='images/image (4).svg') }}" data-image-fallback="{{ url_for('static', filename='images/image (4).svg') }}" alt="">
+              <div>
+                {% if role in ['trabajador', 'admin'] %}<a class="participant-profile-link" href="{{ url_for('profile', user_id=participant.id) }}"><strong>{{ participant.name }}</strong></a>{% else %}<strong>{{ participant.name }}</strong>{% endif %}
+                <span>{{ participant.email }}{% if participant.comuna %} · {{ participant.comuna }}{% endif %}</span><span class="participant-membership-state">Miembro aceptado</span>
+              </div>
+              {% if is_manager %}
+                <form method="POST" action="{{ url_for('remove_club_participant', club_id=club.id, participant_id=participant.id) }}" onsubmit="return confirm('¿Quitar a {{ participant.name|e }} del club?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="space-button danger" type="submit">Quitar</button></form>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}<p class="space-empty-inline">Aún no hay participantes aceptados.</p>{% endif %}
+    </section>
+  {% else %}
+    <section class="club-access-panel">
+      <span class="access-lock" aria-hidden="true">⌑</span>
+      <div><h2>Espacio privado</h2><p>El diario, las actividades y los participantes se habilitan cuando el responsable acepte tu solicitud.</p></div>
+      {% if role == 'usuario' and request_status == 'rechazada' %}<span class="request-state rejected">Solicitud rechazada</span>{% endif %}
+      {% if role == 'usuario' and request_status == 'pendiente' %}<span class="request-state pending">Solicitud pendiente</span>{% endif %}
+    </section>
+  {% endif %}
+</main>
+{% if is_manager or is_member %}
+  <dialog class="club-discussion-dialog" aria-label="Conversación del club">
+    <div class="club-discussion-dialog-heading">
+      <div>
+        <span class="space-eyebrow">Comunidad del club</span>
+        <h2>Conversación</h2>
+      </div>
+      <button class="club-discussion-close" type="button" aria-label="Cerrar conversación" data-close-discussion>×</button>
+    </div>
+    <iframe title="Conversación de la publicación o actividad" loading="lazy"></iframe>
+  </dialog>
+{% endif %}
+</body>
+</html>

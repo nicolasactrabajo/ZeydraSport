@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrar oportunidades · ZeydraSport</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='opportunities.css') }}">
+</head>
+<body>
+{% include "menu.html" %}
+<main class="container opportunities-page">
+  <header class="opportunities-hero compact">
+    <p class="opportunities-eyebrow">Administración de contenido</p>
+    <h1>Becas y mentorías</h1>
+    <p>Publica oportunidades y revisa las solicitudes recibidas.</p>
+    <a class="opportunity-button secondary" href="{{ url_for('opportunities.admin_applications') }}">Revisar solicitudes</a>
+  </header>
+
+  <section class="opportunity-section">
+    <h2>Publicar una oportunidad</h2>
+    <form class="opportunity-form" method="post" action="{{ url_for('opportunities.admin_opportunities') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="kind">Tipo</label>
+      <select id="kind" name="kind" required>
+        <option value="scholarship">Beca deportiva</option>
+        <option value="mentorship">Mentoría</option>
+      </select>
+      <label for="title">Nombre de la oportunidad</label>
+      <input id="title" name="title" maxlength="120" required>
+      <label for="mentor_name" data-opportunity-field="mentorship">Nombre del mentor/a</label>
+      <input id="mentor_name" name="mentor_name" maxlength="120" data-opportunity-field="mentorship">
+      <label for="description">Descripción</label>
+      <textarea id="description" name="description" rows="4" required></textarea>
+      <label for="requirements">Requisitos</label>
+      <textarea id="requirements" name="requirements" rows="3"></textarea>
+      <label for="benefits" data-opportunity-field="scholarship">Beneficios</label>
+      <textarea id="benefits" name="benefits" rows="3" required data-opportunity-field="scholarship"></textarea>
+      <div class="opportunity-date-fields">
+        <div><label for="start_date">Desde</label><input id="start_date" name="start_date" type="date" required></div>
+        <div><label for="end_date">Hasta</label><input id="end_date" name="end_date" type="date" required></div>
+      </div>
+      <label class="opportunity-check"><input name="published" type="checkbox" checked> Publicar ahora</label>
+      <button class="opportunity-button" type="submit">Guardar oportunidad</button>
+    </form>
+  </section>
+
+  {% for kind, title, opportunities in [
+    ("scholarship", "Becas publicadas y borradores", scholarships),
+    ("mentorship", "Mentorías publicadas y borradores", mentorships)
+  ] %}
+    <section class="opportunity-section">
+      <h2>{{ title }}</h2>
+      {% if opportunities %}
+        <div class="opportunity-admin-list">
+          {% for item in opportunities %}
+            <details class="opportunity-admin-item">
+              <summary>
+                <span>{{ item.title }}{% if kind == "mentorship" %} · {{ item.mentor_name }}{% endif %}</span>
+                <span class="opportunity-status {{ 'is-open' if item.published else 'is-closed' }}">{{ "Publicada" if item.published else "Borrador" }}</span>
+              </summary>
+              <form class="opportunity-form" method="post"
+                    action="{{ url_for('opportunities.edit_opportunity', kind=kind, opportunity_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label>Nombre de la oportunidad<input name="title" value="{{ item.title }}" maxlength="120" required></label>
+                {% if kind == "mentorship" %}<label>Nombre del mentor/a<input name="mentor_name" value="{{ item.mentor_name }}" maxlength="120" required></label>{% endif %}
+                <label>Descripción<textarea name="description" rows="4" required>{{ item.description }}</textarea></label>
+                <label>Requisitos<textarea name="requirements" rows="3">{{ item.requirements }}</textarea></label>
+                {% if kind == "scholarship" %}<label>Beneficios<textarea name="benefits" rows="3" required>{{ item.benefits }}</textarea></label>{% endif %}
+                <div class="opportunity-date-fields">
+                  <div><label>Desde<input name="start_date" type="date" value="{{ item.start_date }}" required></label></div>
+                  <div><label>Hasta<input name="end_date" type="date" value="{{ item.end_date }}" required></label></div>
+                </div>
+                <input type="hidden" name="kind" value="{{ kind }}">
+                <label class="opportunity-check"><input name="published" type="checkbox" {% if item.published %}checked{% endif %}> Publicar</label>
+                <button class="opportunity-button" type="submit">Guardar cambios</button>
+              </form>
+            </details>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="opportunity-empty">Todavía no hay oportunidades en este módulo.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+</main>
+<script>
+  const opportunityType = document.getElementById("kind");
+  const opportunityFields = document.querySelectorAll("[data-opportunity-field]");
+  const benefitsField = document.getElementById("benefits");
+  function updateOpportunityFields() {
+    opportunityFields.forEach((field) => {
+      field.hidden = field.dataset.opportunityField !== opportunityType.value;
+    });
+    benefitsField.required = opportunityType.value === "scholarship";
+  }
+  opportunityType.addEventListener("change", updateOpportunityFields);
+  updateOpportunityFields();
+</script>
+</body>
+</html>
